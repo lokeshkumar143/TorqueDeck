@@ -92,6 +92,7 @@ const TEX_W = 2048;
 const TEX_H = 1024;
 const SHADOW_GROUND_Y = 490.5;
 const TRANSITION_MS = 1400;
+const AUTOPLAY_MS = 2000;
 
 const SPEC_ICONS = [
   (
@@ -566,6 +567,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     let dragLastTime = 0;
     let dragVelocity = 0;
 
+    let autoplayTimer: number | null = null;
     let wheelTimer: number | null = null;
     let rafId = 0;
     let destroyed = false;
@@ -788,6 +790,16 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       }
     };
 
+    const scheduleAutoplay = () => {
+      if (autoplayTimer) window.clearTimeout(autoplayTimer);
+      if (prefersReducedMotion || isDragging || document.hidden) return;
+      autoplayTimer = window.setTimeout(() => {
+        if (!destroyed && !isDragging && !animating) {
+          animateTo(Math.round(pos) + 1);
+        }
+      }, AUTOPLAY_MS);
+    };
+
     const animateTo = (nextTarget: number, durationOverride?: number) => {
       animStartPos = pos;
       targetPos = nextTarget;
@@ -801,10 +813,12 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
           lastReportedIdx = idx;
           setActiveSlideIdx(idx);
         }
+        scheduleAutoplay();
       }
     };
 
     const stepBy = (delta: number) => {
+      if (autoplayTimer) window.clearTimeout(autoplayTimer);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       if (animating) {
         queuedSteps += delta;
@@ -829,6 +843,8 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
             const nextDelta = Math.sign(queuedSteps);
             queuedSteps -= nextDelta;
             animateTo(Math.round(pos) + nextDelta);
+          } else {
+            scheduleAutoplay();
           }
         }
       }
@@ -847,6 +863,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     // Drag handlers
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      if (autoplayTimer) window.clearTimeout(autoplayTimer);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       isDragging = true;
       setDragging(true);
@@ -910,6 +927,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     const onWheel = (e: WheelEvent) => {
       const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(delta) < 1) return;
+      if (autoplayTimer) window.clearTimeout(autoplayTimer);
       animating = false;
       queuedSteps = 0;
       const stride = Math.max(280, layout.w * 0.45);
@@ -924,12 +942,21 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       }, 150);
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (autoplayTimer) window.clearTimeout(autoplayTimer);
+      } else if (!animating && !isDragging) {
+        scheduleAutoplay();
+      }
+    };
+
     dragEl.addEventListener('pointerdown', onPointerDown);
     dragEl.addEventListener('pointermove', onPointerMove);
     dragEl.addEventListener('pointerup', onPointerUp);
     dragEl.addEventListener('pointercancel', onPointerUp);
     dragEl.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const ro = new ResizeObserver(() => {
       applyLayout();
@@ -966,6 +993,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
           );
         });
       }
+      scheduleAutoplay();
     };
 
     const loadImage = (url: string): Promise<HTMLImageElement> =>
@@ -1000,6 +1028,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
 
     return () => {
       destroyed = true;
+      if (autoplayTimer) window.clearTimeout(autoplayTimer);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       cancelAnimationFrame(rafId);
       ro.disconnect();
@@ -1009,6 +1038,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       dragEl.removeEventListener('pointercancel', onPointerUp);
       dragEl.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (gl) {
         glTextures.forEach((t) => gl!.deleteTexture(t));
       }
