@@ -45,9 +45,27 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
   const isSingle = count === 1;
   const totalVirtual = isSingle ? 1 : count * Math.max(3, Math.ceil(24 / count));
   const safeInitial = isSingle ? 0 : Math.min(initialModelIdx, count - 1);
+  const [bikePhotos, setBikePhotos] = useState<Record<string, HTMLImageElement>>({});
+
+  useEffect(() => {
+    let alive = true;
+    models.forEach((m) => {
+      if (!m.coverPhotoUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        if (!alive) return;
+        setBikePhotos((prev) => ({ ...prev, [m.id]: img }));
+      };
+      img.src = m.coverPhotoUrl;
+    });
+    return () => {
+      alive = false;
+    };
+  }, [models]);
+
   const artworks = useMemo(
-    () => models.map((m, idx) => buildModelArtwork(brand, m, idx, logoImg)),
-    [brand, models, logoImg]
+    () => models.map((m, idx) => buildModelArtwork(brand, m, idx, logoImg, bikePhotos[m.id] ?? null)),
+    [brand, models, logoImg, bikePhotos]
   );
 
   const overlayRef = useRef<HTMLDivElement>(null);

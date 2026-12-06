@@ -13,6 +13,7 @@ export interface BikeModel {
   cc: string;
   price: string;
   heroBrand?: string;
+  coverPhotoUrl?: string;
   heroSpecs?: {
     engine: string;
     price: string;
@@ -32,6 +33,7 @@ const BRAND_LINEUPS: Record<string, Array<{
   power: string;
   desc: string;
   heroBrand?: string;
+  coverPhotoUrl?: string;
   heroSpecs?: BikeModel['heroSpecs'];
 }>> = {
   'Royal Enfield': [
@@ -72,6 +74,7 @@ const BRAND_LINEUPS: Record<string, Array<{
       power: '29.9 PS @ 7,500 rpm / 30 Nm @ 5,500 rpm',
       desc: 'Low-slung factory-custom solo bobber with chopped fenders, bar-end mirrors, and All Stars Edition liveries.',
       heroBrand: 'Jawa',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/0.png`,
       heroSpecs: {
         engine: '334 cc',
         price: '₹2,08,942 – ₹2,19,942',
@@ -100,6 +103,7 @@ export function getBrandModels(brand: BrandDef): BikeModel[] {
       cc: item.cc,
       price: item.price,
       heroBrand: item.heroBrand,
+      coverPhotoUrl: item.coverPhotoUrl,
       heroSpecs: item.heroSpecs,
     }));
   }
@@ -207,7 +211,8 @@ export function buildModelArtwork(
   brand: BrandDef,
   model: BikeModel,
   idx: number,
-  logoImg: HTMLImageElement | null
+  logoImg: HTMLImageElement | null,
+  bikePhotoImg?: HTMLImageElement | null
 ): { spineUrl: string; coverUrl: string } {
   // 1. Spine texture (220 x 1160 -> 1:5.27 ratio)
   const sw = 220;
@@ -235,8 +240,17 @@ export function buildModelArtwork(
   sctx.strokeRect(16, 16, sw - 32, sh - 32);
   sctx.globalAlpha = 1;
 
-  // Small ink bike emblem at top of spine
-  drawMotoSilhouette(sctx, sw / 2, 130, 0.56, fg, subAccent);
+  // Bike photo or ink emblem at top of spine
+  if (bikePhotoImg && bikePhotoImg.naturalWidth > 0) {
+    const maxW = 160;
+    const maxH = 100;
+    const scale = Math.min(maxW / bikePhotoImg.naturalWidth, maxH / bikePhotoImg.naturalHeight);
+    const dw = bikePhotoImg.naturalWidth * scale;
+    const dh = bikePhotoImg.naturalHeight * scale;
+    sctx.drawImage(bikePhotoImg, (sw - dw) / 2, 130 - dh / 2, dw, dh);
+  } else {
+    drawMotoSilhouette(sctx, sw / 2, 130, 0.56, fg, subAccent);
+  }
 
   // Vertical title along spine
   sctx.save();
@@ -305,8 +319,17 @@ export function buildModelArtwork(
     cctx.fillText(line2, cw / 2, 190, cw - 68);
   }
 
-  // Center noir motorcycle silhouette
-  drawMotoSilhouette(cctx, cw / 2, ch * 0.54, 1.48, '#EDE6DC', '#D2372A');
+  // Center bike photo (if available) or noir motorcycle silhouette
+  if (bikePhotoImg && bikePhotoImg.naturalWidth > 0) {
+    const maxW = 414;
+    const maxH = 290;
+    const scale = Math.min(maxW / bikePhotoImg.naturalWidth, maxH / bikePhotoImg.naturalHeight);
+    const dw = bikePhotoImg.naturalWidth * scale;
+    const dh = bikePhotoImg.naturalHeight * scale;
+    cctx.drawImage(bikePhotoImg, (cw - dw) / 2, ch * 0.51 - dh / 2, dw, dh);
+  } else {
+    drawMotoSilhouette(cctx, cw / 2, ch * 0.54, 1.48, '#EDE6DC', '#D2372A');
+  }
 
   // Brand logo pill if loaded
   if (logoImg && logoImg.naturalWidth > 0) {
