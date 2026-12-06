@@ -325,10 +325,13 @@ function buildStandaloneBikeTextureCanvas(img: HTMLImageElement): HTMLCanvasElem
   texCanvas.height = TEX_H;
   const ctx = texCanvas.getContext('2d')!;
 
-  const bikeTargetW = 1660;
-  const bikeTargetH = Math.round((img.naturalHeight / img.naturalWidth) * bikeTargetW);
+  const maxW = 1660;
+  const maxH = 880;
+  const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+  const bikeTargetW = Math.round(img.naturalWidth * scale);
+  const bikeTargetH = Math.round(img.naturalHeight * scale);
   const bikeX = (TEX_W - bikeTargetW) * 0.5;
-  const bikeY = SHADOW_GROUND_Y - bikeTargetH * 0.96 + 440;
+  const bikeY = SHADOW_GROUND_Y + 440 - bikeTargetH * 0.96;
 
   const shadows = [
     { cx: TEX_W * 0.5, cy: bikeY + bikeTargetH * 0.955, rx: 720, ry: 28, alpha: 0.2 },
