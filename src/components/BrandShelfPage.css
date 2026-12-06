@@ -34,7 +34,7 @@
   }
 }
 
-.td-shelf-overlay button {
+:where(.td-shelf-overlay button) {
   font: inherit;
   color: inherit;
   background: none;
