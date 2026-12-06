@@ -91,11 +91,6 @@ export default function App() {
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
-  const formatPrice = (inr: number) => {
-    if (currency === 'INR') return `₹ ${inr.toLocaleString('en-IN')}`;
-    return `$ ${Math.round(inr / 84).toLocaleString('en-US')}`;
-  };
-
   const getCropStyle = (brandIdx: number, width: number, height: number): React.CSSProperties => {
     if (brandIdx >= 9) {
       return {
@@ -946,8 +941,6 @@ export default function App() {
             >
               <div className="card-img" data-brand-crop={b.i} />
               <p className="card-title">{b.brand}</p>
-              <p className="card-artist">{b.flagship}</p>
-              <p className="card-price">{formatPrice(b.priceInr)}</p>
             </button>
           ))}
         </div>
