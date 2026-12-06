@@ -706,9 +706,12 @@ section#page.open {
 
 .card-title {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: max(11px, calc(14 * var(--w)));
-  margin-top: calc(16 * var(--w));
+  font-weight: 700;
+  font-size: max(18px, calc(22 * var(--w)));
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-top: calc(14 * var(--w));
+  color: var(--ink);
 }
 
 .card-artist {
