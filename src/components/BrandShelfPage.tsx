@@ -596,7 +596,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     window.addEventListener('pointermove', onPointerMove);
     shelfWrap.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
-    shelfWrap.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp);
+    overlay.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
     stage.addEventListener('click', onStageClick);
@@ -612,7 +613,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       window.removeEventListener('pointermove', onPointerMove);
       shelfWrap.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
-      shelfWrap.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointercancel', onPointerUp);
+      overlay.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
       stage.removeEventListener('click', onStageClick);
