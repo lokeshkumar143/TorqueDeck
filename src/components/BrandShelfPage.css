@@ -9,7 +9,7 @@
   --H: min(46vh, 31vw);
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 45;
   background: var(--paper);
   color: var(--ink);
   font-family: "Inter Tight", system-ui, sans-serif;
@@ -82,7 +82,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  z-index: 20;
+  z-index: 45;
 }
 
 .td-topbar-back {
@@ -131,7 +131,7 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  z-index: 20;
+  z-index: 45;
 }
 
 .td-tab-ind {
@@ -246,7 +246,7 @@
   color: var(--cobalt);
   display: grid;
   place-items: center;
-  z-index: 22;
+  z-index: 46;
   will-change: transform;
 }
 
@@ -320,7 +320,7 @@
   display: grid;
   place-items: center;
   color: var(--ink);
-  z-index: 20;
+  z-index: 45;
 }
 
 .td-arrow-prev {
@@ -340,7 +340,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 20;
+  z-index: 45;
 }
 
 .td-footer-links {

@@ -44,8 +44,10 @@ export default function App() {
   const [overPrint, setOverPrint] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [selectedBrandIdx, setSelectedBrandIdx] = useState(0);
+  const [selectedModelIdx, setSelectedModelIdx] = useState(6);
   const [selectedModel, setSelectedModel] = useState<BikeModel | null>(null);
   const [showHero, setShowHero] = useState(false);
+  const returnModeRef = useRef<'gallery' | 'list'>('gallery');
   const [brandLogos, setBrandLogos] = useState<(HTMLImageElement | null)[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [garage, setGarage] = useState<GarageItem[]>([]);
@@ -529,7 +531,9 @@ export default function App() {
 
     const openBrandPage = (brandIdx: number, _sourceRect?: DOMRect) => {
       lastBrandIdx = brandIdx;
+      returnModeRef.current = modeRef.current === 'list' ? 'list' : 'gallery';
       setSelectedBrandIdx(brandIdx);
+      setSelectedModelIdx(6);
       setShowHero(false);
       setMode('page');
       pillEl.classList.remove('show');
@@ -546,7 +550,17 @@ export default function App() {
 
     const returnToGallery = () => {
       setShowHero(false);
+      if (returnModeRef.current === 'list') {
+        returnModeRef.current = 'gallery';
+        setMode('list');
+        return;
+      }
       setMode('gallery');
+      if (lastBrandIdx >= 9) {
+        focusedMesh = null;
+        setFocused(false);
+        return;
+      }
       const corridorIdx = lastBrandIdx % 9;
       let bestAngle = (corridorIdx * 2 * Math.PI) / 36;
       let bestDist = Infinity;
@@ -937,8 +951,10 @@ export default function App() {
         <BrandShelfPage
           brand={BRANDS[selectedBrandIdx]}
           logoImg={brandLogos[selectedBrandIdx] ?? null}
+          initialModelIdx={selectedModelIdx}
           onBack={() => actionsRef.current?.returnToGallery()}
-          onOpenHero={(model) => {
+          onOpenHero={(model, modelIdx) => {
+            setSelectedModelIdx(modelIdx);
             setSelectedModel(model);
             setShowHero(true);
           }}

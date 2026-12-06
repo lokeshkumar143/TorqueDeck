@@ -526,6 +526,9 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
   const [tierClass, setTierClass] = useState('tier-wide');
   const [dragging, setDragging] = useState(false);
 
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+
   const controlsRef = useRef<{
     stepBy: (delta: number) => void;
   } | null>(null);
@@ -908,7 +911,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onBack();
+        onBackRef.current();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepBy(1);
@@ -1016,7 +1019,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
         glTextures.forEach((t) => gl!.deleteTexture(t));
       }
     };
-  }, [onBack]);
+  }, []);
 
   return (
     <div className="hm-hero-overlay">
@@ -1044,12 +1047,12 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
           <button
             type="button"
             className="hm-nav-menu"
-            aria-label="Back to TorqueDeck showroom"
-            title="Back to Showroom"
-            onClick={onBack}
+            aria-label="Back to bike shelf"
+            title="Back to Shelf"
+            onClick={() => onBackRef.current()}
           >
-            <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true">
-              <path d="M1 1.5h10M1 5h10M1 8.5h10" />
+            <svg viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 1 1 6l5 5M1 6h12" />
             </svg>
           </button>
 

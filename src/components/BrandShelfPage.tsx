@@ -6,8 +6,9 @@ import './BrandShelfPage.css';
 interface BrandShelfPageProps {
   brand: BrandDef;
   logoImg: HTMLImageElement | null;
+  initialModelIdx?: number;
   onBack: () => void;
-  onOpenHero: (model: BikeModel) => void;
+  onOpenHero: (model: BikeModel, modelIdx: number) => void;
 }
 
 const TABS: Array<{ key: 'all' | BikeCategory; label: string }> = [
@@ -45,7 +46,7 @@ function wrapRel(v: number, s: number): number {
   return r;
 }
 
-export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShelfPageProps) {
+export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, onOpenHero }: BrandShelfPageProps) {
   const models = useMemo(() => getBrandModels(brand), [brand]);
   const artworks = useMemo(
     () => models.map((m, idx) => buildModelArtwork(brand, m, idx, logoImg)),
@@ -71,9 +72,14 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
   const detailLineRefs = useRef<(HTMLElement | null)[]>([]);
   const blobRefs = useRef<(SVGCircleElement | null)[]>([]);
 
-  const [activeIdx, setActiveIdx] = useState(6);
-  const [detailModel, setDetailModel] = useState<BikeModel>(models[6]);
+  const [activeIdx, setActiveIdx] = useState(initialModelIdx);
+  const [detailModel, setDetailModel] = useState<BikeModel>(models[initialModelIdx] ?? models[6]);
   const [detailVisible, setDetailVisible] = useState(false);
+
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  const onOpenHeroRef = useRef(onOpenHero);
+  onOpenHeroRef.current = onOpenHero;
 
   const engineRef = useRef<{
     setTargetByDelta: (delta: number) => void;
@@ -119,9 +125,9 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
     };
     measureH();
 
-    let s = 18; // opens on item 6 in middle copy (6 + 12)
-    let T = 18;
-    let active = 6;
+    let s = 12 + initialModelIdx; // opens on selected/default item in middle copy
+    let T = 12 + initialModelIdx;
+    let active = initialModelIdx;
     let hoverV = -1;
     const lifts = new Float32Array(36);
 
@@ -215,10 +221,10 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
       span.textContent = text;
       container.appendChild(span);
     };
-    initCap(capNameRef.current, models[6].name);
-    initCap(capSubRef.current, models[6].subtitle);
-    initCap(capYearRef.current, models[6].year);
-    updateTabIndicator(6);
+    initCap(capNameRef.current, (models[initialModelIdx] ?? models[6]).name);
+    initCap(capSubRef.current, (models[initialModelIdx] ?? models[6]).subtitle);
+    initCap(capYearRef.current, (models[initialModelIdx] ?? models[6]).year);
+    updateTabIndicator(initialModelIdx);
 
     const findActiveVirtualIdx = () => {
       const target = Math.round(s);
@@ -273,7 +279,7 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
         }
       );
       detailAnim.onfinish = () => {
-        onOpenHero(m);
+        onOpenHeroRef.current(m, itemIdx);
       };
 
       detailLineRefs.current.forEach((lineEl, i) => {
@@ -520,7 +526,7 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
       if (e.key === 'Escape') {
         e.preventDefault();
         if (isOpen) closeDetail();
-        else onBack();
+        else onBackRef.current();
       } else if (!isOpen) {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
@@ -736,9 +742,9 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
       <footer className="td-footer">
         <span className="td-lbl">© TORQUEDECK INDIA. ALL RIGHTS RESERVED.</span>
         <div className="td-footer-links td-lbl">
-          <button type="button" onClick={onBack}>SHOWROOM</button>
+          <button type="button" onClick={() => onBackRef.current()}>SHOWROOM</button>
           <span>/</span>
-          <button type="button" onClick={() => onOpenHero(models[activeIdx])}>360° HERO</button>
+          <button type="button" onClick={() => onOpenHeroRef.current(models[activeIdx], activeIdx)}>360° HERO</button>
         </div>
       </footer>
 
@@ -836,7 +842,7 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
                 }}
                 type="button"
                 className="td-detail-line td-lbl td-detail-cta"
-                onClick={() => onOpenHero(detailModel)}
+                onClick={() => onOpenHeroRef.current(detailModel, detailArtIndex >= 0 ? detailArtIndex : activeIdx)}
               >
                 VIEW SUPERBIKE 360° HERO →
               </button>
