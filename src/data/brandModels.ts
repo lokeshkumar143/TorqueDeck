@@ -200,6 +200,32 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026',
       },
     },
+    {
+      name: 'Roadster',
+      cc: '334 cc',
+      price: '₹2,01,928 – ₹2,14,149',
+      year: '2026',
+      category: 'cruiser',
+      power: '28.7 bhp / 30 Nm @ 6,000 rpm',
+      desc: 'Muscular Yezdi roadster with dual-cradle chassis, bar-end mirrors, and 334 cc highway-ready torque.',
+      heroBrand: 'Yezdi',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/0.png`,
+      heroSlides: [
+        { name: 'Shadow Black', hex: '#2B2D32', rgb: [43, 45, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/0.png` },
+        { name: 'Smoke Grey', hex: '#4D5055', rgb: [77, 80, 85], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/1.png` },
+        { name: 'Sharkskin Blue', hex: '#4C7287', rgb: [76, 114, 135], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/2.png` },
+        { name: 'Red Wolf', hex: '#782329', rgb: [120, 35, 41], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/3.png` },
+        { name: 'Hunter Green', hex: '#314836', rgb: [49, 72, 54], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-roadster/4.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹2,01,928 – ₹2,14,149',
+        segment: 'Roadster / Modern Classic',
+        output: '28.7 bhp / 30 Nm @ 6,000 rpm',
+        origin: 'India',
+        modelYear: '2026',
+      },
+    },
   ],
 };
 
