@@ -129,7 +129,11 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     let T = 12 + initialModelIdx;
     let active = initialModelIdx;
     let hoverV = -1;
+    let hoveringControl = false;
     const lifts = new Float32Array(36);
+    const lastZ = new Int16Array(36).fill(-999);
+    const lastSpShade = new Float32Array(36).fill(-1);
+    const lastCvShade = new Float32Array(36).fill(-1);
 
     let mx = W * 0.5;
     let my = H_view * 0.5;
@@ -445,12 +449,24 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
         const ty = -o * 0.025 * H - lifts[v] * 0.045 * H;
 
         el.style.transform = `translate3d(${x.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-        el.style.zIndex = String(Math.round(100 - Math.abs(r) * 4));
+        const z = Math.round(100 - Math.abs(r) * 4);
+        if (lastZ[v] !== z) {
+          lastZ[v] = z;
+          el.style.zIndex = String(z);
+        }
 
         const sp = spRefs.current[v];
         const cv = cvRefs.current[v];
-        if (sp) sp.style.setProperty('--shade', (o * 0.55).toFixed(3));
-        if (cv) cv.style.setProperty('--shade', ((1 - o) * 0.5).toFixed(3));
+        const spShade = Math.round(o * 0.55 * 200) / 200;
+        const cvShade = Math.round((1 - o) * 0.5 * 200) / 200;
+        if (sp && lastSpShade[v] !== spShade) {
+          lastSpShade[v] = spShade;
+          sp.style.setProperty('--shade', spShade.toFixed(3));
+        }
+        if (cv && lastCvShade[v] !== cvShade) {
+          lastCvShade[v] = cvShade;
+          cv.style.setProperty('--shade', cvShade.toFixed(3));
+        }
       }
 
       // Play ring
@@ -470,13 +486,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
         let nextMode: '' | 'spine' | 'btn' | 'open' = '';
         if (onCover) {
           nextMode = 'open';
-        } else {
-          const hoveredEl = document.elementFromPoint(mx, my);
-          if (hoveredEl?.closest('button, a') && !hoveredEl.closest('.td-tape')) {
-            nextMode = 'btn';
-          } else if (!isOpen && hoverV >= 0) {
-            nextMode = 'spine';
-          }
+        } else if (hoveringControl) {
+          nextMode = 'btn';
+        } else if (!isOpen && hoverV >= 0) {
+          nextMode = 'spine';
         }
         if (nextMode !== cursorMode) {
           cursorMode = nextMode;
@@ -566,6 +579,15 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       if (!related || !related.closest('.td-tape')) hoverV = -1;
     };
 
+    const onOverlayOver = (e: PointerEvent) => {
+      const target = e.target as HTMLElement;
+      hoveringControl = Boolean(target.closest('button, a') && !target.closest('.td-tape'));
+    };
+
+    const onOverlayOut = () => {
+      hoveringControl = false;
+    };
+
     const onResize = () => {
       measureH();
       updateTabIndicator(active);
@@ -580,6 +602,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     stage.addEventListener('click', onStageClick);
     stage.addEventListener('pointerover', onStageOver);
     stage.addEventListener('pointerout', onStageOut);
+    overlay.addEventListener('pointerover', onOverlayOver);
+    overlay.addEventListener('pointerout', onOverlayOut);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -588,6 +612,14 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       window.removeEventListener('pointermove', onPointerMove);
       shelfWrap.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      shelfWrap.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      stage.removeEventListener('click', onStageClick);
+      stage.removeEventListener('pointerover', onStageOver);
+      stage.removeEventListener('pointerout', onStageOut);
+      overlay.removeEventListener('pointerover', onOverlayOver);
+      overlay.removeEventListener('pointerout', onOverlayOut);
       shelfWrap.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
@@ -607,17 +639,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
   return (
     <div ref={overlayRef} className="td-shelf-overlay">
-      {/* Paper grain SVG overlay */}
-      <svg className="td-grain" width="100%" height="100%" aria-hidden="true">
-        <filter id="td-paper-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={3} stitchTiles="stitch" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0.85  0 0 0 0 0.8  0 0 0 0 0.74  0 0 0 0.14 0"
-          />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#td-paper-grain)" />
-      </svg>
+      {/* Paper grain overlay (static tiled texture) */}
+      <div className="td-grain" aria-hidden="true" />
 
       {/* Top bar */}
       <header className="td-topbar">

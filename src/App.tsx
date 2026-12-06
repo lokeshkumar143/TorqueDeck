@@ -762,6 +762,10 @@ export default function App() {
     let lastTime = performance.now();
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
+      if (modeRef.current === 'page') {
+        lastTime = now;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
