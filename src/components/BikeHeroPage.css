@@ -1,0 +1,633 @@
+@font-face {
+  font-family: "Albert Sans";
+  src: url("https://fonts.gstatic.com/s/albertsans/v4/i7dOIFdwYjGaAMFtZd_QA1ZbYFc.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+.hm-hero-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  font-family: "Albert Sans", Arial, sans-serif;
+  color: #1d222b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.hm-hero-overlay button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hm-hero-overlay :focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.hm-hero-overlay .hm-panel :focus-visible {
+  outline-color: #1d222b;
+}
+
+.hm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hm-hero {
+  --u: 1px;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #782956;
+}
+
+.hm-hero.pending .hm-word,
+.hm-hero.pending .hm-stage,
+.hm-hero.pending .hm-nav,
+.hm-hero.pending .hm-arrow,
+.hm-hero.pending .hm-panel {
+  opacity: 0;
+}
+
+.hm-dots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .29) 0, rgba(255, 255, 255, .29) 1.15px, transparent 1.75px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 100%);
+}
+
+.hm-word {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hm-word svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hm-word text {
+  fill: #ffffff;
+  font-family: "Albert Sans", Arial, sans-serif;
+  font-weight: 450;
+}
+
+.hm-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hm-drag {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hm-drag.dragging {
+  cursor: grabbing;
+}
+
+.hm-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(72 * var(--u));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hm-nav button {
+  pointer-events: auto;
+}
+
+.hm-nav-menu {
+  position: absolute;
+  left: calc(31.5 * var(--u));
+  top: calc(15.5 * var(--u));
+  width: max(30px, calc(40 * var(--u)));
+  height: max(30px, calc(40 * var(--u)));
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1d222b;
+  display: grid;
+  place-items: center;
+}
+
+.hm-nav-menu svg {
+  width: max(10px, calc(12 * var(--u)));
+  height: max(8px, calc(10 * var(--u)));
+}
+
+.hm-logo {
+  position: absolute;
+  left: 50%;
+  top: calc(35.8 * var(--u));
+  transform: translate(-50%, -50%);
+  margin-left: calc(-1.5 * var(--u));
+  font-size: max(15px, calc(22.2 * var(--u)));
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: .032em;
+  white-space: nowrap;
+}
+
+.hm-logo sup {
+  font-size: .72em;
+  line-height: 0;
+  vertical-align: .38em;
+  letter-spacing: 0;
+}
+
+.hm-nav-cta {
+  position: absolute;
+  right: calc(40 * var(--u));
+  top: calc(17 * var(--u));
+  width: max(92px, calc(127 * var(--u)));
+  height: max(28px, calc(39 * var(--u)));
+  border-radius: 99px;
+  background: #ffffff;
+  color: #1d222b;
+  font-size: max(11px, calc(12.6 * var(--u)));
+  font-weight: 540;
+  letter-spacing: .024em;
+  white-space: nowrap;
+  display: grid;
+  place-items: center;
+}
+
+.hm-hero.tier-short .hm-nav,
+.hm-hero.tier-tall .hm-nav {
+  height: 56px;
+}
+
+.hm-hero.tier-short .hm-nav-menu {
+  left: 14px;
+  top: 9px;
+  width: 32px;
+  height: 32px;
+}
+
+.hm-hero.tier-short .hm-logo {
+  top: 25px;
+  margin-left: 0;
+  font-size: 16px;
+}
+
+.hm-hero.tier-short .hm-nav-cta {
+  right: 14px;
+  top: 10px;
+  width: 98px;
+  height: 30px;
+  font-size: 11.5px;
+}
+
+.hm-hero.tier-tall .hm-nav-menu {
+  left: 16px;
+  top: 13px;
+  width: 34px;
+  height: 34px;
+}
+
+.hm-hero.tier-tall .hm-logo {
+  top: 30px;
+  margin-left: 0;
+  font-size: 17px;
+}
+
+.hm-hero.tier-tall .hm-nav-cta {
+  right: 16px;
+  top: 14px;
+  width: 98px;
+  height: 32px;
+  font-size: 11.5px;
+}
+
+.hm-hero.tier-tall.narrow .hm-nav-menu {
+  left: 10px;
+}
+
+.hm-hero.tier-tall.narrow .hm-logo {
+  font-size: 14px;
+  letter-spacing: .01em;
+}
+
+.hm-hero.tier-tall.narrow .hm-nav-cta {
+  right: 10px;
+  width: 86px;
+  font-size: 11px;
+}
+
+.hm-hero.tier-tall.tablet .hm-nav-menu {
+  left: 24px;
+  top: 20px;
+  width: 46px;
+  height: 46px;
+}
+
+.hm-hero.tier-tall.tablet .hm-nav-menu svg {
+  width: 15px;
+  height: 12px;
+}
+
+.hm-hero.tier-tall.tablet .hm-logo {
+  top: 43px;
+  font-size: 25px;
+}
+
+.hm-hero.tier-tall.tablet .hm-nav-cta {
+  right: 24px;
+  top: 21px;
+  width: 134px;
+  height: 44px;
+  font-size: 14.5px;
+}
+
+.hm-arrow {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffe100;
+  color: #16140a;
+  display: grid;
+  place-items: center;
+}
+
+.hm-arrow::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.hm-arrow svg {
+  width: 40%;
+  height: 40%;
+}
+
+.hm-panel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(29 * var(--u));
+  width: min(calc(100% - 48px), max(calc(1313 * var(--u)), 880px));
+  padding: calc(16 * var(--u)) calc(29 * var(--u)) calc(13.5 * var(--u)) calc(32 * var(--u));
+  border-radius: max(12px, calc(17 * var(--u)));
+  background: rgba(246, 246, 246, .94);
+  z-index: 4;
+}
+
+.hm-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: max(24px, calc(30 * var(--u)));
+}
+
+.hm-panel-head h2 {
+  font-size: max(13px, calc(18 * var(--u)));
+  line-height: 1;
+  font-weight: 435;
+  letter-spacing: -.013em;
+  color: #1d222b;
+}
+
+.hm-panel-cta {
+  width: max(100px, calc(135 * var(--u)));
+  height: max(24px, calc(30 * var(--u)));
+  border-radius: 99px;
+  background: #ffffff;
+  color: #1d222b;
+  box-shadow: 0 2px 8px rgba(20, 20, 30, .07);
+  font-size: max(11px, calc(12.5 * var(--u)));
+  font-weight: 530;
+  letter-spacing: .006em;
+  white-space: nowrap;
+  display: grid;
+  place-items: center;
+}
+
+.hm-specs {
+  list-style: none;
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 186fr)
+    minmax(max-content, 223fr)
+    minmax(max-content, 223fr)
+    minmax(max-content, 212fr)
+    minmax(max-content, 229fr)
+    minmax(max-content, 176fr);
+  margin-top: calc(20 * var(--u));
+}
+
+.hm-spec-item {
+  display: grid;
+  grid-template-columns: max(15px, calc(18 * var(--u))) max-content;
+  column-gap: calc(15 * var(--u));
+  align-items: center;
+  position: relative;
+  padding: calc(2 * var(--u)) calc(6 * var(--u)) calc(2 * var(--u)) calc(47 * var(--u));
+}
+
+.hm-spec-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(29, 34, 43, .11);
+}
+
+.hm-spec-item:first-child {
+  padding-left: calc(3 * var(--u));
+}
+
+.hm-spec-item:first-child::before {
+  display: none;
+}
+
+.hm-spec-icon {
+  width: 100%;
+  height: auto;
+  color: #1d222b;
+}
+
+.hm-spec-text {
+  line-height: 1.2;
+}
+
+.hm-spec-text dt {
+  color: #4b4f57;
+  font-size: max(11px, calc(12.9 * var(--u)));
+  font-weight: 400;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.hm-spec-text dd {
+  color: #1d222b;
+  font-size: max(11.5px, calc(14.5 * var(--u)));
+  font-weight: 560;
+  letter-spacing: .008em;
+  white-space: nowrap;
+  margin-top: calc(7.5 * var(--u));
+}
+
+.hm-hero.tier-short .hm-panel {
+  bottom: 8px;
+  width: min(calc(100% - 20px), 960px);
+  padding: 6px 10px 7px;
+  border-radius: 12px;
+}
+
+.hm-hero.tier-short .hm-panel-head {
+  height: 26px;
+}
+
+.hm-hero.tier-short .hm-panel-head h2 {
+  font-size: 13px;
+}
+
+.hm-hero.tier-short .hm-panel-cta {
+  width: 100px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.hm-hero.tier-short .hm-specs {
+  grid-template-columns: repeat(6, minmax(max-content, 1fr));
+  margin-top: 4px;
+}
+
+.hm-hero.tier-short.cols-3 .hm-specs {
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  row-gap: 3px;
+}
+
+.hm-hero.tier-short .hm-spec-item {
+  grid-template-columns: 15px max-content;
+  column-gap: 6px;
+  padding: 1px 4px 1px 9px;
+}
+
+.hm-hero.tier-short .hm-spec-item:first-child {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-short.cols-3 .hm-spec-item:nth-child(3n+1) {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-short.cols-3 .hm-spec-item:nth-child(3n+1)::before {
+  display: none;
+}
+
+.hm-hero.tier-short .hm-spec-text dt {
+  font-size: 11px;
+}
+
+.hm-hero.tier-short .hm-spec-text dd {
+  font-size: 11.5px;
+  margin-top: 1px;
+}
+
+.hm-hero.tier-tall .hm-panel {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 20px), 780px);
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+}
+
+.hm-hero.tier-tall .hm-panel-head {
+  height: 30px;
+}
+
+.hm-hero.tier-tall .hm-panel-head h2 {
+  font-size: 15px;
+}
+
+.hm-hero.tier-tall .hm-panel-cta {
+  width: 108px;
+  height: 28px;
+  font-size: 11.5px;
+}
+
+.hm-hero.tier-tall .hm-specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 7px;
+  margin-top: 7px;
+}
+
+.hm-hero.tier-tall.cols-3 .hm-specs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 12px;
+}
+
+.hm-hero.tier-tall .hm-spec-item {
+  grid-template-columns: 16px max-content;
+  column-gap: 8px;
+  padding: 1px 2px 1px 12px;
+}
+
+.hm-hero.tier-tall:not(.cols-3) .hm-spec-item:nth-child(2n+1) {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-tall:not(.cols-3) .hm-spec-item:nth-child(2n+1)::before {
+  display: none;
+}
+
+.hm-hero.tier-tall.cols-3 .hm-spec-item:nth-child(3n+1) {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-tall.cols-3 .hm-spec-item:nth-child(3n+1)::before {
+  display: none;
+}
+
+.hm-hero.tier-tall .hm-spec-text dt {
+  font-size: 11.5px;
+}
+
+.hm-hero.tier-tall .hm-spec-text dd {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.hm-hero.tier-tall.narrow .hm-spec-item {
+  column-gap: 6px;
+  padding-left: 8px;
+}
+
+.hm-hero.tier-tall.narrow:not(.cols-3) .hm-spec-item:nth-child(2n+1) {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-tall.narrow .hm-spec-text dt {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.hm-hero.tier-tall.roomy .hm-panel {
+  padding: 16px 15px 18px;
+  border-radius: 17px;
+}
+
+.hm-hero.tier-tall.roomy .hm-panel-head h2 {
+  font-size: 17px;
+}
+
+.hm-hero.tier-tall.roomy .hm-panel-cta {
+  width: 116px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.hm-hero.tier-tall.roomy .hm-specs {
+  row-gap: 16px;
+  margin-top: 14px;
+}
+
+.hm-hero.tier-tall.roomy.cols-3 .hm-specs {
+  row-gap: 16px;
+}
+
+.hm-hero.tier-tall.roomy .hm-spec-text dt {
+  font-size: 12.5px;
+}
+
+.hm-hero.tier-tall.roomy.narrow .hm-spec-text dt {
+  font-size: 11px;
+}
+
+.hm-hero.tier-tall.roomy .hm-spec-text dd {
+  font-size: 14.5px;
+  margin-top: 3px;
+}
+
+.hm-hero.tier-tall.tablet .hm-panel {
+  bottom: 24px;
+  width: min(calc(100% - 40px), 960px);
+  padding: 24px 26px 28px;
+  border-radius: 22px;
+}
+
+.hm-hero.tier-tall.tablet .hm-panel-head {
+  height: 42px;
+}
+
+.hm-hero.tier-tall.tablet .hm-panel-head h2 {
+  font-size: 23px;
+}
+
+.hm-hero.tier-tall.tablet .hm-panel-cta {
+  width: 146px;
+  height: 42px;
+  font-size: 14.5px;
+}
+
+.hm-hero.tier-tall.tablet .hm-specs {
+  margin-top: 24px;
+}
+
+.hm-hero.tier-tall.tablet.cols-3 .hm-specs {
+  row-gap: 28px;
+}
+
+.hm-hero.tier-tall.tablet .hm-spec-item {
+  grid-template-columns: 22px max-content;
+  column-gap: 12px;
+  padding-left: 20px;
+}
+
+.hm-hero.tier-tall.tablet.cols-3 .hm-spec-item:nth-child(3n+1),
+.hm-hero.tier-tall.tablet:not(.cols-3) .hm-spec-item:nth-child(2n+1) {
+  padding-left: 2px;
+}
+
+.hm-hero.tier-tall.tablet .hm-spec-text dt {
+  font-size: 15px;
+}
+
+.hm-hero.tier-tall.tablet .hm-spec-text dd {
+  font-size: 18px;
+  margin-top: 5px;
+}
