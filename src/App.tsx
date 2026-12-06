@@ -37,7 +37,7 @@ export default function App() {
   const [overPrint, setOverPrint] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [selectedBrandIdx, setSelectedBrandIdx] = useState(0);
-  const [selectedModelIdx, setSelectedModelIdx] = useState(6);
+  const [selectedModelIdx, setSelectedModelIdx] = useState(0);
   const [selectedModel, setSelectedModel] = useState<BikeModel | null>(null);
   const [showHero, setShowHero] = useState(false);
   const returnModeRef = useRef<'gallery' | 'list'>('gallery');
@@ -519,7 +519,7 @@ export default function App() {
       lastBrandIdx = brandIdx;
       returnModeRef.current = modeRef.current === 'list' ? 'list' : 'gallery';
       setSelectedBrandIdx(brandIdx);
-      setSelectedModelIdx(6);
+      setSelectedModelIdx(0);
       setShowHero(false);
       setMode('page');
       pillEl.classList.remove('show');

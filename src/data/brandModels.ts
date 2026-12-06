@@ -63,19 +63,13 @@ const BRAND_LINEUPS: Record<string, Array<{
     { name: 'Freedom 125 NG', cc: '125 CC Bi-Fuel', price: '₹95,000', year: '2024', category: 'street', power: '9.5 bhp', desc: 'World’s first CNG-petrol commuter motorcycle with trellis frame and monoshock poise.' },
   ],
   'Jawa Yezdi': [
-    { name: 'Jawa 350', cc: '334 cc', price: '₹2,14,950', year: '2024', category: 'cruiser', power: '22.5 PS', desc: 'Classic twin-exhaust roadster blending vintage Jawa silhouette with refined 334 cc liquid-cooled torque.' },
-    { name: 'Jawa 42', cc: '294.7 cc', price: '₹1,72,942', year: '2024', category: 'street', power: '27.3 PS', desc: 'Neo-retro urban roadster with bar-end mirrors, blacked-out alloys, and lively single-cylinder punch.' },
-    { name: 'Jawa 42 FJ', cc: '334 cc', price: '₹1,99,142', year: '2024', category: 'street', power: '29.2 PS', desc: 'Brushed-aluminium tank cladding and upswept dual exhausts built around the Alpha 2 334 cc engine.' },
-    { name: 'Jawa Perak', cc: '334 cc', price: '₹2,13,187', year: '2020', category: 'cruiser', power: '29.9 PS', desc: 'Stealth matte-black factory bobber with floating tan leather solo saddle and bar-end mirrors.' },
-    { name: 'Yezdi Roadster', cc: '334 cc', price: '₹2,06,142', year: '2022', category: 'cruiser', power: '29.7 PS', desc: 'Muscular cruiser stance tuned for relaxed highway miles with twin slash-cut exhausts.' },
-    { name: 'Yezdi Scrambler', cc: '334 cc', price: '₹2,10,900', year: '2022', category: 'adventure', power: '29.7 PS', desc: 'High front beak, ribbed scrambler seat, and dual-channel switchable ABS for city and trail.' },
     {
       name: '42 Bobber',
       cc: '334 cc',
       price: '₹2,08,942 – ₹2,19,942',
       year: '2026',
       category: 'cruiser',
-      power: '29.9 PS @ 7,500 rpm',
+      power: '29.9 PS @ 7,500 rpm / 30 Nm @ 5,500 rpm',
       desc: 'Low-slung factory-custom solo bobber with chopped fenders, bar-end mirrors, and All Stars Edition liveries.',
       heroBrand: 'Jawa',
       heroSpecs: {
@@ -87,11 +81,6 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026 (All Stars Edition)',
       },
     },
-    { name: 'Yezdi Adventure', cc: '334 cc', price: '₹2,09,900', year: '2024', category: 'adventure', power: '29.6 PS', desc: 'Long-travel rally suspension, sump guard, and upright ergonomics engineered for Himalayan trails.' },
-    { name: '42 Bobber Mystic Copper', cc: '334 cc', price: '₹2,08,942', year: '2026', category: 'cruiser', power: '29.9 PS', desc: 'Signature metallic copper tank and side panel paired with blacked-out 334 cc bobber hardware.', heroBrand: 'Jawa' },
-    { name: '42 Bobber Jasper Red', cc: '334 cc', price: '₹2,12,942', year: '2026', category: 'cruiser', power: '29.9 PS', desc: 'Dual-tone white and Jasper Red fuel tank with diamond-cut alloy wheels and solo bobber stance.', heroBrand: 'Jawa' },
-    { name: '42 Bobber Silver Knight', cc: '334 cc', price: '₹2,16,942', year: '2026', category: 'cruiser', power: '29.9 PS', desc: 'Checkered racing graphics on brushed silver bodywork with cobalt-blue wing emblems.', heroBrand: 'Jawa' },
-    { name: '42 Bobber Black Mirror', cc: '334 cc', price: '₹2,19,942', year: '2026', category: 'cruiser', power: '29.9 PS', desc: 'Chrome-finish mirror tank with diamond-cut machined alloys in the flagship All Stars Edition.', heroBrand: 'Jawa' },
   ],
 };
 

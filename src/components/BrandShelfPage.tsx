@@ -31,15 +31,20 @@ function B(r: number): number {
   return r > 0 ? 0.5 : -0.5;
 }
 
-function wrapRel(v: number, s: number): number {
-  let r = (v - s) % 36;
-  if (r > 18) r -= 36;
-  if (r < -18) r += 36;
+function wrapRel(v: number, s: number, total: number): number {
+  if (total <= 1) return 0;
+  let r = (v - s) % total;
+  if (r > total * 0.5) r -= total;
+  if (r < -total * 0.5) r += total;
   return r;
 }
 
-export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, onOpenHero }: BrandShelfPageProps) {
+export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, onOpenHero }: BrandShelfPageProps) {
   const models = useMemo(() => getBrandModels(brand), [brand]);
+  const count = models.length;
+  const isSingle = count === 1;
+  const totalVirtual = isSingle ? 1 : count * Math.max(3, Math.ceil(24 / count));
+  const safeInitial = isSingle ? 0 : Math.min(initialModelIdx, count - 1);
   const artworks = useMemo(
     () => models.map((m, idx) => buildModelArtwork(brand, m, idx, logoImg)),
     [brand, models, logoImg]
@@ -61,8 +66,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
   const detailLineRefs = useRef<(HTMLElement | null)[]>([]);
   const blobRefs = useRef<(SVGCircleElement | null)[]>([]);
 
-  const [activeIdx, setActiveIdx] = useState(initialModelIdx);
-  const [detailModel, setDetailModel] = useState<BikeModel>(models[initialModelIdx] ?? models[6]);
+  const [activeIdx, setActiveIdx] = useState(safeInitial);
+  const [detailModel, setDetailModel] = useState<BikeModel>(models[safeInitial] ?? models[0]);
   const [detailVisible, setDetailVisible] = useState(false);
 
   const onBackRef = useRef(onBack);
@@ -111,14 +116,14 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     };
     measureH();
 
-    let s = 12 + initialModelIdx; // opens on selected/default item in middle copy
-    let T = 12 + initialModelIdx;
-    let active = initialModelIdx;
+    let s = isSingle ? 0 : count + safeInitial;
+    let T = s;
+    let active = safeInitial;
     let hoverV = -1;
-    const lifts = new Float32Array(36);
-    const lastZ = new Int16Array(36).fill(-999);
-    const lastSpShade = new Float32Array(36).fill(-1);
-    const lastCvShade = new Float32Array(36).fill(-1);
+    const lifts = new Float32Array(totalVirtual);
+    const lastZ = new Int16Array(totalVirtual).fill(-999);
+    const lastSpShade = new Float32Array(totalVirtual).fill(-1);
+    const lastCvShade = new Float32Array(totalVirtual).fill(-1);
 
     let mx = W * 0.5;
     let my = H_view * 0.5;
@@ -196,20 +201,20 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       span.textContent = text;
       container.appendChild(span);
     };
-    initCap(capNameRef.current, (models[initialModelIdx] ?? models[6]).name);
-    initCap(capSubRef.current, (models[initialModelIdx] ?? models[6]).subtitle);
-    initCap(capYearRef.current, (models[initialModelIdx] ?? models[6]).year);
+    initCap(capNameRef.current, (models[safeInitial] ?? models[0]).name);
+    initCap(capSubRef.current, (models[safeInitial] ?? models[0]).subtitle);
+    initCap(capYearRef.current, (models[safeInitial] ?? models[0]).year);
 
     const findActiveVirtualIdx = () => {
       const target = Math.round(s);
-      return ((target % 36) + 36) % 36;
+      return ((target % totalVirtual) + totalVirtual) % totalVirtual;
     };
 
     const openDetail = () => {
       if (isOpen) return;
       T = Math.round(s);
       s = T;
-      const itemIdx = ((Math.round(s) % 12) + 12) % 12;
+      const itemIdx = ((Math.round(s) % count) + count) % count;
       const m = models[itemIdx];
       setDetailModel(m);
       setDetailVisible(true);
@@ -334,7 +339,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
     engineRef.current = {
       setTargetByDelta: (delta: number) => {
-        if (isOpen) return;
+        if (isOpen || isSingle) return;
         T = Math.round(T) + delta;
       },
       openActiveDetail: openDetail,
@@ -358,13 +363,13 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
         if (Math.abs(T - s) < 1e-4) s = T;
       }
 
-      if (s > 60 || s < -24) {
-        const loops = Math.floor(s / 12) - 1;
-        s -= loops * 12;
-        T -= loops * 12;
+      if (!isSingle && (s > count * 5 || s < -count * 2)) {
+        const loops = Math.floor(s / count) - 1;
+        s -= loops * count;
+        T -= loops * count;
       }
 
-      const nextActive = ((Math.round(s) % 12) + 12) % 12;
+      const nextActive = ((Math.round(s) % count) + count) % count;
       if (nextActive !== active) {
         setActive(nextActive, T - s >= 0 ? 1 : -1);
       }
@@ -384,10 +389,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
       const liftEase = reduced ? 1 : 1 - Math.exp(-12 * dt);
 
-      for (let v = 0; v < 36; v++) {
+      for (let v = 0; v < totalVirtual; v++) {
         const el = tapeRefs.current[v];
         if (!el) continue;
-        const r = wrapRel(v, s);
+        const r = wrapRel(v, s, totalVirtual);
         const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
 
         if (Math.abs(x) > W * 0.5 + 1.5 * d) {
@@ -442,14 +447,14 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     const onPointerMove = (e: PointerEvent) => {
       mx = e.clientX;
       my = e.clientY;
-      if (!dragging) return;
+      if (!dragging || isSingle) return;
       const dx = e.clientX - dragStartX;
       if (Math.abs(dx) > 5) dragMoved = true;
       T = dragStartT - dx / (ws + gap);
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (isOpen || e.button !== 0) return;
+      if (isOpen || isSingle || e.button !== 0) return;
       dragging = true;
       dragMoved = false;
       dragStartX = e.clientX;
@@ -463,7 +468,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (isOpen) return;
+      if (isOpen || isSingle) return;
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       T += (delta / (ws + gap)) * 0.5;
       if (wheelTimer) window.clearTimeout(wheelTimer);
@@ -478,10 +483,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
         if (isOpen) closeDetail();
         else onBackRef.current();
       } else if (!isOpen) {
-        if (e.key === 'ArrowRight') {
+        if (e.key === 'ArrowRight' && !isSingle) {
           e.preventDefault();
           T = Math.round(T) + 1;
-        } else if (e.key === 'ArrowLeft') {
+        } else if (e.key === 'ArrowLeft' && !isSingle) {
           e.preventDefault();
           T = Math.round(T) - 1;
         } else if (e.key === 'Enter' && document.activeElement === document.body) {
@@ -493,7 +498,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
     const onTapeClick = (v: number) => {
       if (dragMoved || isOpen) return;
-      const r = wrapRel(v, s);
+      const r = wrapRel(v, s, totalVirtual);
       if (Math.abs(r) < 0.5) openDetail();
       else T = Math.round(T + r);
     };
@@ -583,8 +588,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       {/* 3D Endless Shelf */}
       <section ref={shelfWrapRef} className="td-shelf-wrap" aria-label="Motorcycle Lineup Shelf">
         <div ref={stageRef} className="td-stage">
-          {Array.from({ length: 36 }).map((_, v) => {
-            const i = v % 12;
+          {Array.from({ length: totalVirtual }).map((_, v) => {
+            const i = v % count;
             const art = artworks[i];
             return (
               <div
@@ -636,26 +641,30 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       </div>
 
       {/* Arrows */}
-      <button
-        type="button"
-        className="td-arrow td-arrow-prev"
-        aria-label="Previous bike"
-        onClick={() => engineRef.current?.setTargetByDelta(-1)}
-      >
-        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-          <path d="M5 1L1 5L5 9M1 5H17" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className="td-arrow td-arrow-next"
-        aria-label="Next bike"
-        onClick={() => engineRef.current?.setTargetByDelta(1)}
-      >
-        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-          <path d="M13 1L17 5L13 9M17 5H1" />
-        </svg>
-      </button>
+      {!isSingle && (
+        <>
+          <button
+            type="button"
+            className="td-arrow td-arrow-prev"
+            aria-label="Previous bike"
+            onClick={() => engineRef.current?.setTargetByDelta(-1)}
+          >
+            <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+              <path d="M5 1L1 5L5 9M1 5H17" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="td-arrow td-arrow-next"
+            aria-label="Next bike"
+            onClick={() => engineRef.current?.setTargetByDelta(1)}
+          >
+            <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+              <path d="M13 1L17 5L13 9M17 5H1" />
+            </svg>
+          </button>
+        </>
+      )}
 
       {/* Footer */}
       <footer className="td-footer">
