@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BrandDef } from '../brands';
-import { BikeCategory, BikeModel, buildModelArtwork, getBrandModels } from '../data/brandModels';
+import { BikeModel, buildModelArtwork, getBrandModels } from '../data/brandModels';
 import './BrandShelfPage.css';
 
 interface BrandShelfPageProps {
@@ -10,14 +10,6 @@ interface BrandShelfPageProps {
   onBack: () => void;
   onOpenHero: (model: BikeModel, modelIdx: number) => void;
 }
-
-const TABS: Array<{ key: 'all' | BikeCategory; label: string }> = [
-  { key: 'all', label: 'All' },
-  { key: 'cruiser', label: 'Cruiser' },
-  { key: 'street', label: 'Street' },
-  { key: 'track', label: 'Track' },
-  { key: 'adventure', label: 'Adventure' },
-];
 
 const BLOBS: Array<{ cx: number; cy: number; delay: number }> = [
   { cx: 150, cy: 310, delay: 0 },
@@ -60,9 +52,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
   const spRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cvRefs = useRef<(HTMLDivElement | null)[]>([]);
   const playRingRef = useRef<HTMLButtonElement>(null);
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const tabIndRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const capNameRef = useRef<HTMLDivElement>(null);
   const capSubRef = useRef<HTMLDivElement>(null);
@@ -83,7 +72,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
   const engineRef = useRef<{
     setTargetByDelta: (delta: number) => void;
-    jumpToCategory: (cat: 'all' | BikeCategory) => void;
     openActiveDetail: () => void;
     closeActiveDetail: () => void;
   } | null>(null);
@@ -93,12 +81,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     const shelfWrap = shelfWrapRef.current;
     const stage = stageRef.current;
     const playRing = playRingRef.current;
-    const cursorEl = cursorRef.current;
     const detailEl = detailRef.current;
     if (!overlay || !shelfWrap || !stage || !playRing || !detailEl) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
 
     let W = window.innerWidth;
     let H_view = window.innerHeight;
@@ -129,7 +115,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     let T = 12 + initialModelIdx;
     let active = initialModelIdx;
     let hoverV = -1;
-    let hoveringControl = false;
     const lifts = new Float32Array(36);
     const lastZ = new Int16Array(36).fill(-999);
     const lastSpShade = new Float32Array(36).fill(-1);
@@ -137,13 +122,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
 
     let mx = W * 0.5;
     let my = H_view * 0.5;
-    let cx = mx;
-    let cy = my;
     let tiltX = 0;
     let tiltY = 0;
     let onCover = false;
     let isOpen = false;
-    let cursorMode: '' | 'spine' | 'btn' | 'open' = '';
 
     let dragging = false;
     let dragMoved = false;
@@ -152,16 +134,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     let wheelTimer: number | null = null;
     let inkRaf = 0;
     let detailAnim: Animation | null = null;
-
-    const updateTabIndicator = (itemIdx: number) => {
-      const cat = models[itemIdx].category;
-      const tabIdx = TABS.findIndex((t) => t.key === cat);
-      const btn = tabRefs.current[tabIdx >= 0 ? tabIdx : 1];
-      const ind = tabIndRef.current;
-      if (!btn || !ind) return;
-      ind.style.width = `${btn.offsetWidth}px`;
-      ind.style.transform = `translateX(${btn.offsetLeft}px)`;
-    };
 
     const swapCaptionLine = (container: HTMLDivElement | null, text: string, dir: number) => {
       if (!container) return;
@@ -209,7 +181,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     const setActive = (nextIdx: number, dir: number) => {
       active = nextIdx;
       setActiveIdx(nextIdx);
-      updateTabIndicator(nextIdx);
       const m = models[nextIdx];
       swapCaptionLine(capNameRef.current, m.name, dir);
       swapCaptionLine(capSubRef.current, m.subtitle, dir);
@@ -228,7 +199,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     initCap(capNameRef.current, (models[initialModelIdx] ?? models[6]).name);
     initCap(capSubRef.current, (models[initialModelIdx] ?? models[6]).subtitle);
     initCap(capYearRef.current, (models[initialModelIdx] ?? models[6]).year);
-    updateTabIndicator(initialModelIdx);
 
     const findActiveVirtualIdx = () => {
       const target = Math.round(s);
@@ -244,8 +214,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       setDetailModel(m);
       setDetailVisible(true);
       isOpen = true;
-      cursorMode = '';
-      if (cursorEl) cursorEl.className = 'td-cursor';
 
       const activeV = findActiveVirtualIdx();
       const cvEl = cvRefs.current[activeV];
@@ -369,16 +337,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
         if (isOpen) return;
         T = Math.round(T) + delta;
       },
-      jumpToCategory: (cat: 'all' | BikeCategory) => {
-        if (isOpen) return;
-        const targetItem = cat === 'all' ? 0 : models.findIndex((m) => m.category === cat);
-        if (targetItem < 0) return;
-        const curMod = ((Math.round(T) % 12) + 12) % 12;
-        let diff = targetItem - curMod;
-        if (diff > 6) diff -= 12;
-        if (diff < -6) diff += 12;
-        T = Math.round(T) + diff;
-      },
       openActiveDetail: openDetail,
       closeActiveDetail: closeDetail,
     };
@@ -476,27 +434,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       playRing.style.transform = `scale(${playScale.toFixed(3)})`;
       playRing.style.pointerEvents = playScale > 0.2 ? 'auto' : 'none';
 
-      // Custom cursor
-      if (finePointer && cursorEl) {
-        const curEase = 1 - Math.exp(-16 * dt);
-        cx += (mx - cx) * curEase;
-        cy += (my - cy) * curEase;
-        cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
-
-        let nextMode: '' | 'spine' | 'btn' | 'open' = '';
-        if (onCover) {
-          nextMode = 'open';
-        } else if (hoveringControl) {
-          nextMode = 'btn';
-        } else if (!isOpen && hoverV >= 0) {
-          nextMode = 'spine';
-        }
-        if (nextMode !== cursorMode) {
-          cursorMode = nextMode;
-          cursorEl.className = nextMode ? `td-cursor ${nextMode}` : 'td-cursor';
-        }
-      }
-
       rafId = requestAnimationFrame(frame);
     };
 
@@ -579,18 +516,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       if (!related || !related.closest('.td-tape')) hoverV = -1;
     };
 
-    const onOverlayOver = (e: PointerEvent) => {
-      const target = e.target as HTMLElement;
-      hoveringControl = Boolean(target.closest('button, a') && !target.closest('.td-tape'));
-    };
-
-    const onOverlayOut = () => {
-      hoveringControl = false;
-    };
-
     const onResize = () => {
       measureH();
-      updateTabIndicator(active);
     };
 
     window.addEventListener('pointermove', onPointerMove);
@@ -603,8 +530,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     stage.addEventListener('click', onStageClick);
     stage.addEventListener('pointerover', onStageOver);
     stage.addEventListener('pointerout', onStageOut);
-    overlay.addEventListener('pointerover', onOverlayOver);
-    overlay.addEventListener('pointerout', onOverlayOut);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -620,14 +545,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
       stage.removeEventListener('click', onStageClick);
       stage.removeEventListener('pointerover', onStageOver);
       stage.removeEventListener('pointerout', onStageOut);
-      overlay.removeEventListener('pointerover', onOverlayOver);
-      overlay.removeEventListener('pointerout', onOverlayOut);
-      shelfWrap.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('resize', onResize);
-      stage.removeEventListener('click', onStageClick);
-      stage.removeEventListener('pointerover', onStageOver);
-      stage.removeEventListener('pointerout', onStageOut);
     };
   }, [models, dCheckPlaceholder()]);
 
@@ -635,7 +552,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
     return brand.i;
   }
 
-  const activeCategory = models[activeIdx]?.category;
   const detailArtIndex = models.findIndex((m) => m.id === detailModel.id);
   const detailCoverUrl = artworks[detailArtIndex >= 0 ? detailArtIndex : 0]?.coverUrl || '';
 
@@ -663,28 +579,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
           {`MODELS · ${brand.origin.toUpperCase()} · EST. ${brand.est}`}
         </span>
       </header>
-
-      {/* Category tabs */}
-      <nav className="td-tabs" aria-label="Bike categories">
-        <div ref={tabIndRef} className="td-tab-ind" aria-hidden="true" />
-        {TABS.map((t, idx) => {
-          const isActive = t.key !== 'all' && activeCategory === t.key;
-          return (
-            <button
-              key={t.key}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              type="button"
-              className={`td-tab td-lbl${isActive ? ' active' : ''}`}
-              data-dec={t.key}
-              onClick={() => engineRef.current?.jumpToCategory(t.key)}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </nav>
 
       {/* 3D Endless Shelf */}
       <section ref={shelfWrapRef} className="td-shelf-wrap" aria-label="Motorcycle Lineup Shelf">
@@ -772,13 +666,6 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 6, onBack, on
           <button type="button" onClick={() => onOpenHeroRef.current(models[activeIdx], activeIdx)}>360° HERO</button>
         </div>
       </footer>
-
-      {/* Custom ring cursor */}
-      <div ref={cursorRef} className="td-cursor" aria-hidden="true">
-        <div className="td-cursor-ring" />
-        <div className="td-cursor-dot" />
-        <div className="td-cursor-label">OPEN</div>
-      </div>
 
       {/* Detail paper sheet + ink blot SVG reveal */}
       <section
