@@ -51,7 +51,7 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
-    loadAllBrandLogos('/logos/').then((logos) => {
+    loadAllBrandLogos(`${import.meta.env.BASE_URL}logos/`).then((logos) => {
       if (!alive) return;
       setSheetData(buildCompositeSheet(logos));
       setExtraUrls([9, 10, 11].map((i) => buildExtraPoster(BRANDS[i], logos[i])));
