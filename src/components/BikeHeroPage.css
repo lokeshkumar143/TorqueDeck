@@ -406,7 +406,8 @@
   font-size: max(11.5px, calc(14.5 * var(--u)));
   font-weight: 560;
   letter-spacing: .008em;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.25;
   margin-top: calc(7.5 * var(--u));
 }
 

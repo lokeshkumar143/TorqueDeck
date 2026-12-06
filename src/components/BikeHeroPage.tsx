@@ -30,6 +30,14 @@ const WEBP_URL =
 const FALLBACK_PNG_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261122_131809_0c1477f1-f13a-4b07-84e4-6ad1f33c15c5.png';
 
+const JAWA_BOBBER_SLIDES: Array<{ name: string; hex: string; rgb: [number, number, number]; imgFile: string }> = [
+  { name: 'Mystic Copper', hex: '#7A4330', rgb: [122, 67, 48], imgFile: '0.png' },
+  { name: 'Jasper Red', hex: '#8E232B', rgb: [142, 35, 43], imgFile: '1.png' },
+  { name: 'Shadow Black', hex: '#3B3E45', rgb: [59, 62, 69], imgFile: '2.png' },
+  { name: 'Silver Knight', hex: '#3B578C', rgb: [59, 87, 140], imgFile: '3.png' },
+  { name: 'Black Mirror', hex: '#2B2F36', rgb: [43, 47, 54], imgFile: '4.png' },
+];
+
 const SLIDES: SlideDef[] = [
   {
     name: 'Magenta satin',
@@ -171,8 +179,8 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function mod4(n: number): number {
-  return ((n % 4) + 4) % 4;
+function modN(n: number, count: number): number {
+  return ((n % count) + count) % count;
 }
 
 function buildBackgroundGradient(rgb: [number, number, number]): string {
@@ -316,6 +324,43 @@ function buildBikeTextureCanvas(img: HTMLImageElement, slide: SlideDef): HTMLCan
   }
 
   ctx.drawImage(cropCanvas, bikeX, bikeY, bikeTargetW, bikeTargetH);
+  return texCanvas;
+}
+
+function buildStandaloneBikeTextureCanvas(img: HTMLImageElement): HTMLCanvasElement {
+  const texCanvas = document.createElement('canvas');
+  texCanvas.width = TEX_W;
+  texCanvas.height = TEX_H;
+  const ctx = texCanvas.getContext('2d')!;
+
+  const bikeTargetW = 1660;
+  const bikeTargetH = Math.round((img.naturalHeight / img.naturalWidth) * bikeTargetW);
+  const bikeX = (TEX_W - bikeTargetW) * 0.5;
+  const bikeY = SHADOW_GROUND_Y - bikeTargetH * 0.96 + 440;
+
+  const shadows = [
+    { cx: TEX_W * 0.5, cy: bikeY + bikeTargetH * 0.955, rx: 720, ry: 28, alpha: 0.2 },
+    { cx: TEX_W * 0.5, cy: bikeY + bikeTargetH * 0.96, rx: 560, ry: 18, alpha: 0.28 },
+    { cx: TEX_W * 0.295, cy: bikeY + bikeTargetH * 0.962, rx: 190, ry: 15, alpha: 0.44 },
+    { cx: TEX_W * 0.72, cy: bikeY + bikeTargetH * 0.962, rx: 185, ry: 15, alpha: 0.44 },
+  ];
+
+  for (const s of shadows) {
+    ctx.save();
+    ctx.translate(s.cx, s.cy);
+    ctx.scale(1, s.ry / s.rx);
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, s.rx);
+    grad.addColorStop(0, `rgba(12, 8, 16, ${s.alpha})`);
+    grad.addColorStop(0.65, `rgba(12, 8, 16, ${s.alpha * 0.35})`);
+    grad.addColorStop(1, 'rgba(12, 8, 16, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.drawImage(img, bikeX, bikeY, bikeTargetW, bikeTargetH);
   return texCanvas;
 }
 
@@ -500,14 +545,17 @@ const FRAG_SRC = `
 `;
 
 export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
+  const isJawaBobber = model.name.toLowerCase().includes('42 bobber');
+  const activeSlides = isJawaBobber ? JAWA_BOBBER_SLIDES : SLIDES;
+  const displayBrand = model.heroBrand || brand.brand;
   const thirdSpec = model.meta.split('/')[2]?.trim() || 'BS6 Phase 2';
   const specs = [
-    { label: 'Engine', value: model.cc, icon: SPEC_ICONS[0] },
-    { label: 'Ex-Showroom', value: model.price, icon: SPEC_ICONS[1] },
-    { label: 'Segment', value: model.category.toUpperCase(), icon: SPEC_ICONS[2] },
-    { label: 'Spec / Output', value: thirdSpec, icon: SPEC_ICONS[3] },
-    { label: 'Origin', value: brand.origin, icon: SPEC_ICONS[4] },
-    { label: 'Model Year', value: model.year, icon: SPEC_ICONS[5] },
+    { label: 'Engine', value: model.heroSpecs?.engine ?? model.cc, icon: SPEC_ICONS[0] },
+    { label: 'Ex-Showroom', value: model.heroSpecs?.price ?? model.price, icon: SPEC_ICONS[1] },
+    { label: 'Segment', value: model.heroSpecs?.segment ?? model.category.toUpperCase(), icon: SPEC_ICONS[2] },
+    { label: 'Spec / Output', value: model.heroSpecs?.output ?? thirdSpec, icon: SPEC_ICONS[3] },
+    { label: 'Origin', value: model.heroSpecs?.origin ?? brand.origin, icon: SPEC_ICONS[4] },
+    { label: 'Model Year', value: model.heroSpecs?.modelYear ?? model.year, icon: SPEC_ICONS[5] },
   ];
   const heroRef = useRef<HTMLElement | null>(null);
   const dotsRef = useRef<HTMLDivElement | null>(null);
@@ -701,8 +749,8 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     const updateBackground = (currentPos: number) => {
       const base = Math.floor(currentPos);
       const frac = currentPos - base;
-      const s0 = SLIDES[mod4(base)];
-      const s1 = SLIDES[mod4(base + 1)];
+      const s0 = activeSlides[modN(base, activeSlides.length)];
+      const s1 = activeSlides[modN(base + 1, activeSlides.length)];
       const rgb: [number, number, number] = [
         Math.round(lerp(s0.rgb[0], s1.rgb[0], frac)),
         Math.round(lerp(s0.rgb[1], s1.rgb[1], frac)),
@@ -747,7 +795,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
         const by = lerp(layout.centerY, layout.sideY, absD);
         const blur = lerp(0, layout.sideBlur, absD);
         items.push({
-          idx: mod4(slot),
+          idx: modN(slot, activeSlides.length),
           x: bx,
           y: by,
           w: bw,
@@ -808,7 +856,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       animating = animDuration > 0;
       if (!animating) {
         pos = targetPos;
-        const idx = mod4(Math.round(pos));
+        const idx = modN(Math.round(pos), activeSlides.length);
         if (idx !== lastReportedIdx) {
           lastReportedIdx = idx;
           setActiveSlideIdx(idx);
@@ -849,7 +897,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
         }
       }
 
-      const nearest = mod4(Math.round(pos));
+      const nearest = modN(Math.round(pos), activeSlides.length);
       if (nearest !== lastReportedIdx) {
         lastReportedIdx = nearest;
         setActiveSlideIdx(nearest);
@@ -1006,23 +1054,47 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       });
 
     const fontReady = document.fonts ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
-    const sheetPromise = loadImage(WEBP_URL).catch(() => loadImage(FALLBACK_PNG_URL));
 
-    Promise.all([fontReady, sheetPromise])
-      .then(([, img]) => {
-        if (destroyed) return;
-        for (const slide of SLIDES) {
-          texCanvases.push(buildBikeTextureCanvas(img, slide));
-        }
-        texturesReady = true;
-        uploadTexturesToGL();
-        fitWord();
-        runReveal();
-      })
-      .catch(() => {
-        if (destroyed) return;
-        runReveal();
-      });
+    if (isJawaBobber) {
+      Promise.all([
+        fontReady,
+        ...JAWA_BOBBER_SLIDES.map((s) =>
+          loadImage(`${import.meta.env.BASE_URL}bikes/jawa-42-bobber/${s.imgFile}`)
+        ),
+      ])
+        .then(([, ...imgs]) => {
+          if (destroyed) return;
+          for (const img of imgs) {
+            texCanvases.push(buildStandaloneBikeTextureCanvas(img));
+          }
+          texturesReady = true;
+          uploadTexturesToGL();
+          fitWord();
+          runReveal();
+        })
+        .catch(() => {
+          if (destroyed) return;
+          runReveal();
+        });
+    } else {
+      const sheetPromise = loadImage(WEBP_URL).catch(() => loadImage(FALLBACK_PNG_URL));
+
+      Promise.all([fontReady, sheetPromise])
+        .then(([, img]) => {
+          if (destroyed) return;
+          for (const slide of SLIDES) {
+            texCanvases.push(buildBikeTextureCanvas(img, slide));
+          }
+          texturesReady = true;
+          uploadTexturesToGL();
+          fitWord();
+          runReveal();
+        })
+        .catch(() => {
+          if (destroyed) return;
+          runReveal();
+        });
+    }
 
     rafId = requestAnimationFrame(tick);
 
@@ -1081,7 +1153,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
           </button>
 
           <div className="hm-logo">
-            {brand.brand}
+            {displayBrand}
             <sup>™</sup>
           </div>
 
@@ -1119,7 +1191,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
         </button>
 
         <p className="hm-sr-only" aria-live="polite">
-          {`Showing ${brand.brand} ${model.name} in ${SLIDES[activeSlideIdx].name}`}
+          {`Showing ${displayBrand} ${model.name} in ${activeSlides[activeSlideIdx % activeSlides.length].name}`}
         </p>
 
         <section ref={panelRef} className="hm-panel" aria-label={`${model.name} Specifications`}>
