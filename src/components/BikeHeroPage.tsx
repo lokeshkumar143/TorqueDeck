@@ -539,6 +539,7 @@ const FRAG_SRC = `
 export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
   const customSlides = model.heroSlides;
   const activeSlides = customSlides && customSlides.length > 0 ? customSlides : SLIDES;
+  const isSingleSlide = activeSlides.length === 1;
   const displayBrand = model.heroBrand || brand.brand;
   const thirdSpec = model.meta.split('/')[2]?.trim() || 'BS6 Phase 2';
   const specs = [
@@ -583,7 +584,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     const wordTextEl = wordTextRef.current;
     const leftArrowEl = leftArrowRef.current;
     const rightArrowEl = rightArrowRef.current;
-    if (!heroEl || !stageEl || !dragEl || !dotsEl || !wordEl || !wordSvgEl || !wordTextEl || !leftArrowEl || !rightArrowEl) {
+    if (!heroEl || !stageEl || !dragEl || !dotsEl || !wordEl || !wordSvgEl || !wordTextEl) {
       return;
     }
 
@@ -725,15 +726,19 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       wordEl.style.width = `${layout.wordW}px`;
       wordEl.style.height = `${layout.wordH}px`;
 
-      leftArrowEl.style.left = `${layout.leftArrow.x}px`;
-      leftArrowEl.style.top = `${layout.leftArrow.y}px`;
-      leftArrowEl.style.width = `${layout.leftArrow.size}px`;
-      leftArrowEl.style.height = `${layout.leftArrow.size}px`;
+      if (leftArrowEl) {
+        leftArrowEl.style.left = `${layout.leftArrow.x}px`;
+        leftArrowEl.style.top = `${layout.leftArrow.y}px`;
+        leftArrowEl.style.width = `${layout.leftArrow.size}px`;
+        leftArrowEl.style.height = `${layout.leftArrow.size}px`;
+      }
 
-      rightArrowEl.style.left = `${layout.rightArrow.x}px`;
-      rightArrowEl.style.top = `${layout.rightArrow.y}px`;
-      rightArrowEl.style.width = `${layout.rightArrow.size}px`;
-      rightArrowEl.style.height = `${layout.rightArrow.size}px`;
+      if (rightArrowEl) {
+        rightArrowEl.style.left = `${layout.rightArrow.x}px`;
+        rightArrowEl.style.top = `${layout.rightArrow.y}px`;
+        rightArrowEl.style.width = `${layout.rightArrow.size}px`;
+        rightArrowEl.style.height = `${layout.rightArrow.size}px`;
+      }
 
       fitWord();
     };
@@ -777,7 +782,9 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
       }> = [];
 
       const base = Math.round(currentPos);
-      for (let offset = -1; offset <= 1; offset++) {
+      const minOffset = isSingleSlide ? 0 : -1;
+      const maxOffset = isSingleSlide ? 0 : 1;
+      for (let offset = minOffset; offset <= maxOffset; offset++) {
         const slot = base + offset;
         const delta = slot - currentPos; // -1 left, 0 center, +1 right
         const absD = Math.min(1.3, Math.abs(delta));
@@ -832,7 +839,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
 
     const scheduleAutoplay = () => {
       if (autoplayTimer) window.clearTimeout(autoplayTimer);
-      if (prefersReducedMotion || isDragging || document.hidden) return;
+      if (isSingleSlide || prefersReducedMotion || isDragging || document.hidden) return;
       autoplayTimer = window.setTimeout(() => {
         if (!destroyed && !isDragging && !animating) {
           animateTo(Math.round(pos) + 1);
@@ -858,6 +865,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     };
 
     const stepBy = (delta: number) => {
+      if (isSingleSlide) return;
       if (autoplayTimer) window.clearTimeout(autoplayTimer);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       if (animating) {
@@ -902,7 +910,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
 
     // Drag handlers
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (isSingleSlide || e.button !== 0) return;
       if (autoplayTimer) window.clearTimeout(autoplayTimer);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       isDragging = true;
@@ -965,6 +973,7 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
     };
 
     const onWheel = (e: WheelEvent) => {
+      if (isSingleSlide) return;
       const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(delta) < 1) return;
       if (autoplayTimer) window.clearTimeout(autoplayTimer);
@@ -1156,29 +1165,33 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
           </button>
         </nav>
 
-        <button
-          ref={leftArrowRef}
-          type="button"
-          className="hm-arrow"
-          aria-label="Previous paint"
-          onClick={() => controlsRef.current?.stepBy(-1)}
-        >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M10 3.5 5.5 8 10 12.5" />
-          </svg>
-        </button>
+        {!isSingleSlide && (
+          <>
+            <button
+              ref={leftArrowRef}
+              type="button"
+              className="hm-arrow"
+              aria-label="Previous paint"
+              onClick={() => controlsRef.current?.stepBy(-1)}
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" />
+              </svg>
+            </button>
 
-        <button
-          ref={rightArrowRef}
-          type="button"
-          className="hm-arrow"
-          aria-label="Next paint"
-          onClick={() => controlsRef.current?.stepBy(1)}
-        >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M6 3.5 10.5 8 6 12.5" />
-          </svg>
-        </button>
+            <button
+              ref={rightArrowRef}
+              type="button"
+              className="hm-arrow"
+              aria-label="Next paint"
+              onClick={() => controlsRef.current?.stepBy(1)}
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" />
+              </svg>
+            </button>
+          </>
+        )}
 
         <p className="hm-sr-only" aria-live="polite">
           {`Showing ${displayBrand} ${model.name} in ${activeSlides[activeSlideIdx % activeSlides.length].name}`}

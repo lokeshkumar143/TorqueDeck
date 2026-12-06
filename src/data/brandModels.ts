@@ -153,6 +153,28 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026 (All Stars Edition)',
       },
     },
+    {
+      name: 'Perak',
+      cc: '334 cc',
+      price: '₹2,21,819',
+      year: '2026',
+      category: 'cruiser',
+      power: '30.2 bhp / 32.74 Nm',
+      desc: 'Stealth matte-black factory bobber with floating tan leather saddle, bar-end mirrors, and 334 cc torque.',
+      heroBrand: 'Jawa',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-perak/0.png`,
+      heroSlides: [
+        { name: 'Stealth', hex: '#2B2D32', rgb: [43, 45, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-perak/0.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹2,21,819',
+        segment: 'Bobber / Cruiser',
+        output: '30.2 bhp / 32.74 Nm',
+        origin: 'India (Classic Legends)',
+        modelYear: '2026',
+      },
+    },
   ],
 };
 
