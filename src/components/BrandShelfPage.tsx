@@ -43,7 +43,8 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
   const models = useMemo(() => getBrandModels(brand), [brand]);
   const count = models.length;
   const isSingle = count === 1;
-  const totalVirtual = isSingle ? 1 : count * Math.max(3, Math.ceil(24 / count));
+  const isFiniteShelf = count <= 6;
+  const totalVirtual = isFiniteShelf ? count : count * Math.max(3, Math.ceil(24 / count));
   const safeInitial = isSingle ? 0 : Math.min(initialModelIdx, count - 1);
   const [bikePhotos, setBikePhotos] = useState<Record<string, HTMLImageElement>>({});
 
@@ -134,7 +135,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
     };
     measureH();
 
-    let s = isSingle ? 0 : count + safeInitial;
+    let s = isFiniteShelf ? safeInitial : count + safeInitial;
     let T = s;
     let active = safeInitial;
     let hoverV = -1;
@@ -355,10 +356,12 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
       };
     };
 
+    const clampFiniteT = (val: number) => (isFiniteShelf ? Math.max(0, Math.min(count - 1, val)) : val);
+
     engineRef.current = {
       setTargetByDelta: (delta: number) => {
         if (isOpen || isSingle) return;
-        T = Math.round(T) + delta;
+        T = clampFiniteT(Math.round(T) + delta);
       },
       openActiveDetail: openDetail,
       closeActiveDetail: closeDetail,
@@ -381,7 +384,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
         if (Math.abs(T - s) < 1e-4) s = T;
       }
 
-      if (!isSingle && (s > count * 5 || s < -count * 2)) {
+      if (!isFiniteShelf && (s > count * 5 || s < -count * 2)) {
         const loops = Math.floor(s / count) - 1;
         s -= loops * count;
         T -= loops * count;
@@ -410,7 +413,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
       for (let v = 0; v < totalVirtual; v++) {
         const el = tapeRefs.current[v];
         if (!el) continue;
-        const r = wrapRel(v, s, totalVirtual);
+        const r = isFiniteShelf ? v - s : wrapRel(v, s, totalVirtual);
         const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
 
         if (Math.abs(x) > W * 0.5 + 1.5 * d) {
@@ -468,7 +471,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
       if (!dragging || isSingle) return;
       const dx = e.clientX - dragStartX;
       if (Math.abs(dx) > 5) dragMoved = true;
-      T = dragStartT - dx / (ws + gap);
+      T = clampFiniteT(dragStartT - dx / (ws + gap));
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -482,16 +485,16 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
     const onPointerUp = () => {
       if (!dragging) return;
       dragging = false;
-      T = Math.round(T);
+      T = clampFiniteT(Math.round(T));
     };
 
     const onWheel = (e: WheelEvent) => {
       if (isOpen || isSingle) return;
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      T += (delta / (ws + gap)) * 0.5;
+      T = clampFiniteT(T + (delta / (ws + gap)) * 0.5);
       if (wheelTimer) window.clearTimeout(wheelTimer);
       wheelTimer = window.setTimeout(() => {
-        T = Math.round(T);
+        T = clampFiniteT(Math.round(T));
       }, 160);
     };
 
@@ -503,10 +506,10 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
       } else if (!isOpen) {
         if (e.key === 'ArrowRight' && !isSingle) {
           e.preventDefault();
-          T = Math.round(T) + 1;
+          T = clampFiniteT(Math.round(T) + 1);
         } else if (e.key === 'ArrowLeft' && !isSingle) {
           e.preventDefault();
-          T = Math.round(T) - 1;
+          T = clampFiniteT(Math.round(T) - 1);
         } else if (e.key === 'Enter' && document.activeElement === document.body) {
           e.preventDefault();
           openDetail();
@@ -516,9 +519,9 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
 
     const onTapeClick = (v: number) => {
       if (dragMoved || isOpen) return;
-      const r = wrapRel(v, s, totalVirtual);
+      const r = isFiniteShelf ? v - s : wrapRel(v, s, totalVirtual);
       if (Math.abs(r) < 0.5) openDetail();
-      else T = Math.round(T + r);
+      else T = clampFiniteT(Math.round(T + r));
     };
 
     // Attach click & hover handlers via stage delegation

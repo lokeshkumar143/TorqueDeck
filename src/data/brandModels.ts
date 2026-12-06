@@ -2,6 +2,13 @@ import { BrandDef } from '../brands';
 
 export type BikeCategory = 'cruiser' | 'street' | 'track' | 'adventure';
 
+export interface HeroSlideDef {
+  name: string;
+  hex: string;
+  rgb: [number, number, number];
+  imgUrl: string;
+}
+
 export interface BikeModel {
   id: string;
   name: string;
@@ -14,6 +21,7 @@ export interface BikeModel {
   price: string;
   heroBrand?: string;
   coverPhotoUrl?: string;
+  heroSlides?: HeroSlideDef[];
   heroSpecs?: {
     engine: string;
     price: string;
@@ -34,6 +42,7 @@ const BRAND_LINEUPS: Record<string, Array<{
   desc: string;
   heroBrand?: string;
   coverPhotoUrl?: string;
+  heroSlides?: HeroSlideDef[];
   heroSpecs?: BikeModel['heroSpecs'];
 }>> = {
   'Royal Enfield': [
@@ -75,6 +84,13 @@ const BRAND_LINEUPS: Record<string, Array<{
       desc: 'Low-slung factory-custom solo bobber with chopped fenders, bar-end mirrors, and All Stars Edition liveries.',
       heroBrand: 'Jawa',
       coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/0.png`,
+      heroSlides: [
+        { name: 'Mystic Copper', hex: '#7A4330', rgb: [122, 67, 48], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/0.png` },
+        { name: 'Jasper Red', hex: '#8E232B', rgb: [142, 35, 43], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/1.png` },
+        { name: 'Shadow Black', hex: '#3B3E45', rgb: [59, 62, 69], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/2.png` },
+        { name: 'Silver Knight', hex: '#3B578C', rgb: [59, 87, 140], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/3.png` },
+        { name: 'Black Mirror', hex: '#2B2F36', rgb: [43, 47, 54], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-bobber/4.png` },
+      ],
       heroSpecs: {
         engine: '334 cc',
         price: '₹2,08,942 – ₹2,19,942',
@@ -82,6 +98,32 @@ const BRAND_LINEUPS: Record<string, Array<{
         output: '29.9 PS @ 7,500 rpm / 30 Nm @ 5,500 rpm',
         origin: 'India (Classic Legends) · Czechoslovakia',
         modelYear: '2026 (All Stars Edition)',
+      },
+    },
+    {
+      name: 'All Stars 42',
+      cc: '294.72 cc',
+      price: '₹1,85,000 onwards',
+      year: '2026',
+      category: 'street',
+      power: '27.3 PS / 26.8 Nm',
+      desc: 'Modern classic roadster with All Stars tank emblems, bar-end mirrors, and refined 294.72 cc liquid-cooled punch.',
+      heroBrand: 'Jawa',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/0.png`,
+      heroSlides: [
+        { name: 'Ivory', hex: '#8B8370', rgb: [139, 131, 112], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/0.png` },
+        { name: 'Nebula Blue', hex: '#2B3E6B', rgb: [43, 62, 107], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/1.png` },
+        { name: 'Battle Green', hex: '#4D5D38', rgb: [77, 93, 56], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/2.png` },
+        { name: 'Moss Grey', hex: '#5D635B', rgb: [93, 99, 91], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/3.png` },
+        { name: 'All Stars Black', hex: '#2B2D32', rgb: [43, 45, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-all-stars-42/4.png` },
+      ],
+      heroSpecs: {
+        engine: '294.72 cc',
+        price: '₹1,85,000 onwards',
+        segment: 'Modern Classic / Roadster',
+        output: '27.3 PS / 26.8 Nm',
+        origin: 'India',
+        modelYear: '2026',
       },
     },
   ],
@@ -104,6 +146,7 @@ export function getBrandModels(brand: BrandDef): BikeModel[] {
       price: item.price,
       heroBrand: item.heroBrand,
       coverPhotoUrl: item.coverPhotoUrl,
+      heroSlides: item.heroSlides,
       heroSpecs: item.heroSpecs,
     }));
   }

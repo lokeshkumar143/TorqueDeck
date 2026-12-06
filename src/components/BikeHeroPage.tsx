@@ -30,14 +30,6 @@ const WEBP_URL =
 const FALLBACK_PNG_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261122_131809_0c1477f1-f13a-4b07-84e4-6ad1f33c15c5.png';
 
-const JAWA_BOBBER_SLIDES: Array<{ name: string; hex: string; rgb: [number, number, number]; imgFile: string }> = [
-  { name: 'Mystic Copper', hex: '#7A4330', rgb: [122, 67, 48], imgFile: '0.png' },
-  { name: 'Jasper Red', hex: '#8E232B', rgb: [142, 35, 43], imgFile: '1.png' },
-  { name: 'Shadow Black', hex: '#3B3E45', rgb: [59, 62, 69], imgFile: '2.png' },
-  { name: 'Silver Knight', hex: '#3B578C', rgb: [59, 87, 140], imgFile: '3.png' },
-  { name: 'Black Mirror', hex: '#2B2F36', rgb: [43, 47, 54], imgFile: '4.png' },
-];
-
 const SLIDES: SlideDef[] = [
   {
     name: 'Magenta satin',
@@ -545,8 +537,8 @@ const FRAG_SRC = `
 `;
 
 export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
-  const isJawaBobber = model.name.toLowerCase().includes('42 bobber');
-  const activeSlides = isJawaBobber ? JAWA_BOBBER_SLIDES : SLIDES;
+  const customSlides = model.heroSlides;
+  const activeSlides = customSlides && customSlides.length > 0 ? customSlides : SLIDES;
   const displayBrand = model.heroBrand || brand.brand;
   const thirdSpec = model.meta.split('/')[2]?.trim() || 'BS6 Phase 2';
   const specs = [
@@ -1055,12 +1047,10 @@ export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
 
     const fontReady = document.fonts ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
 
-    if (isJawaBobber) {
+    if (customSlides && customSlides.length > 0) {
       Promise.all([
         fontReady,
-        ...JAWA_BOBBER_SLIDES.map((s) =>
-          loadImage(`${import.meta.env.BASE_URL}bikes/jawa-42-bobber/${s.imgFile}`)
-        ),
+        ...customSlides.map((s) => loadImage(s.imgUrl)),
       ])
         .then(([, ...imgs]) => {
           if (destroyed) return;
