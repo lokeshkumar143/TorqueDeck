@@ -175,6 +175,31 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026',
       },
     },
+    {
+      name: '350',
+      cc: '334 cc',
+      price: '₹1,84,465 – ₹2,21,481',
+      year: '2026',
+      category: 'cruiser',
+      power: '22.26 bhp / 28.1 Nm',
+      desc: 'Timeless Czech-inspired modern classic roadster with twin chrome peashooter exhausts and 334 cc torque.',
+      heroBrand: 'Jawa',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-350/0.png`,
+      heroSlides: [
+        { name: 'White', hex: '#7A7D82', rgb: [122, 125, 130], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-350/0.png` },
+        { name: 'Obsidian Green', hex: '#4B524C', rgb: [75, 82, 76], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-350/1.png` },
+        { name: 'Obsidian Grey', hex: '#494E54', rgb: [73, 78, 84], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-350/2.png` },
+        { name: 'Maroon', hex: '#78222C', rgb: [120, 34, 44], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-350/3.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹1,84,465 – ₹2,21,481',
+        segment: 'Modern Classic / Roadster',
+        output: '22.26 bhp / 28.1 Nm',
+        origin: 'India (Classic Legends); originally Czech brand',
+        modelYear: '2026',
+      },
+    },
   ],
 };
 
