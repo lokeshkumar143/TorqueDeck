@@ -126,6 +126,33 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026',
       },
     },
+    {
+      name: '42 FJ',
+      cc: '334 cc',
+      price: '₹2,01,942 – ₹2,15,942',
+      year: '2026',
+      category: 'street',
+      power: '29.17 PS @ 7,500 rpm / 29.62 Nm @ 6,000 rpm',
+      desc: 'Neo-classic roadster with brushed-aluminium tank cladding, upswept exhaust, and 334 cc Alpha 2 performance.',
+      heroBrand: 'Jawa',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/0.png`,
+      heroSlides: [
+        { name: 'Red Silver', hex: '#8E232B', rgb: [142, 35, 43], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/0.png` },
+        { name: 'Aurora Green', hex: '#3D5241', rgb: [61, 82, 65], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/1.png` },
+        { name: 'Nebula Blue', hex: '#2B426B', rgb: [43, 66, 107], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/2.png` },
+        { name: 'Matte Black', hex: '#2B2D32', rgb: [43, 45, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/3.png` },
+        { name: 'Matte Black Red Clad', hex: '#6E2424', rgb: [110, 36, 36], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/4.png` },
+        { name: 'Chrome', hex: '#474C54', rgb: [71, 76, 84], imgUrl: `${import.meta.env.BASE_URL}bikes/jawa-42-fj/5.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹2,01,942 – ₹2,15,942',
+        segment: 'Neo-Classic Roadster',
+        output: '29.17 PS @ 7,500 rpm / 29.62 Nm @ 6,000 rpm',
+        origin: 'India',
+        modelYear: '2026 (All Stars Edition)',
+      },
+    },
   ],
 };
 
