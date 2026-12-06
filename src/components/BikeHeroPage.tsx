@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { BrandDef } from '../brands';
+import { BikeModel } from '../data/brandModels';
 import './BikeHeroPage.css';
 
 interface BikeHeroPageProps {
+  brand: BrandDef;
+  model: BikeModel;
   onBack: () => void;
 }
 
@@ -90,69 +94,45 @@ const SHADOW_GROUND_Y = 490.5;
 const TRANSITION_MS = 1400;
 const AUTOPLAY_MS = 2000;
 
-const SPECS = [
-  {
-    label: 'Engine',
-    value: '998 cc Inline-4',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 9h10l3 3v4H5V9Z" />
-        <path d="M8 9V6h4v3" />
-        <path d="M18 12h3v3h-3" />
-        <path d="M2 12h3" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Max Power',
-    value: '214 hp',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Top Speed',
-    value: '306 km/h',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 4a9 9 0 0 0-9 9c0 2.1.7 4 1.9 5.5h14.2A8.96 8.96 0 0 0 21 13a9 9 0 0 0-9-9Z" />
-        <path d="m12 13 4-4" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Torque',
-    value: '113 Nm',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-        <path d="M20 4v5h-5" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Dry Weight',
-    value: '176 kg',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
-        <path d="M6.5 9h11l2 11h-15l2-11Z" />
-      </svg>
-    ),
-  },
-  {
-    label: '0–100 km/h',
-    value: '2.7 sec',
-    icon: (
-      <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 2.5" />
-        <path d="M9.5 2.5h5" />
-      </svg>
-    ),
-  },
+const SPEC_ICONS = [
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 9h10l3 3v4H5V9Z" />
+      <path d="M8 9V6h4v3" />
+      <path d="M18 12h3v3h-3" />
+      <path d="M2 12h3" />
+    </svg>
+  ),
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+    </svg>
+  ),
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4a9 9 0 0 0-9 9c0 2.1.7 4 1.9 5.5h14.2A8.96 8.96 0 0 0 21 13a9 9 0 0 0-9-9Z" />
+      <path d="m12 13 4-4" />
+    </svg>
+  ),
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v5h-5" />
+    </svg>
+  ),
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
+      <path d="M6.5 9h11l2 11h-15l2-11Z" />
+    </svg>
+  ),
+  (
+    <svg className="hm-spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2.5" />
+      <path d="M9.5 2.5h5" />
+    </svg>
+  ),
 ];
 
 function cubicBezierY(x: number, p1x: number, p1y: number, p2x: number, p2y: number): number {
@@ -519,7 +499,16 @@ const FRAG_SRC = `
   }
 `;
 
-export function BikeHeroPage({ onBack }: BikeHeroPageProps) {
+export function BikeHeroPage({ brand, model, onBack }: BikeHeroPageProps) {
+  const thirdSpec = model.meta.split('/')[2]?.trim() || 'BS6 Phase 2';
+  const specs = [
+    { label: 'Engine', value: model.cc, icon: SPEC_ICONS[0] },
+    { label: 'Ex-Showroom', value: model.price, icon: SPEC_ICONS[1] },
+    { label: 'Segment', value: model.category.toUpperCase(), icon: SPEC_ICONS[2] },
+    { label: 'Spec / Output', value: thirdSpec, icon: SPEC_ICONS[3] },
+    { label: 'Origin', value: brand.origin, icon: SPEC_ICONS[4] },
+    { label: 'Model Year', value: model.year, icon: SPEC_ICONS[5] },
+  ];
   const heroRef = useRef<HTMLElement | null>(null);
   const dotsRef = useRef<HTMLDivElement | null>(null);
   const wordRef = useRef<HTMLDivElement | null>(null);
@@ -1065,7 +1054,8 @@ export function BikeHeroPage({ onBack }: BikeHeroPageProps) {
           </button>
 
           <div className="hm-logo">
-            TorqueDeck<sup>™</sup>
+            {brand.brand}
+            <sup>™</sup>
           </div>
 
           <button
@@ -1073,7 +1063,7 @@ export function BikeHeroPage({ onBack }: BikeHeroPageProps) {
             className="hm-nav-cta"
             onClick={onBack}
           >
-            Contact Now
+            Back to Shelf
           </button>
         </nav>
 
@@ -1102,19 +1092,19 @@ export function BikeHeroPage({ onBack }: BikeHeroPageProps) {
         </button>
 
         <p className="hm-sr-only" aria-live="polite">
-          {`Showing TorqueDeck superbike in ${SLIDES[activeSlideIdx].name}`}
+          {`Showing ${brand.brand} ${model.name} in ${SLIDES[activeSlideIdx].name}`}
         </p>
 
-        <section ref={panelRef} className="hm-panel" aria-label="Superbike Specifications">
+        <section ref={panelRef} className="hm-panel" aria-label={`${model.name} Specifications`}>
           <div className="hm-panel-head">
-            <h2>Superbike Specifications</h2>
+            <h2>{`${model.name} — Specifications`}</h2>
             <button type="button" className="hm-panel-cta" onClick={onBack}>
-              View Full Specs
+              All Models
             </button>
           </div>
 
           <dl className="hm-specs">
-            {SPECS.map((s) => (
+            {specs.map((s) => (
               <div key={s.label} className="hm-spec-item">
                 {s.icon}
                 <div className="hm-spec-text">

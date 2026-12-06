@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { BikeHeroPage } from './components/BikeHeroPage';
 import { BrandShelfPage } from './components/BrandShelfPage';
+import { BikeModel } from './data/brandModels';
 import {
   BRANDS,
   SHEET_H,
@@ -43,6 +44,7 @@ export default function App() {
   const [overPrint, setOverPrint] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [selectedBrandIdx, setSelectedBrandIdx] = useState(0);
+  const [selectedModel, setSelectedModel] = useState<BikeModel | null>(null);
   const [showHero, setShowHero] = useState(false);
   const [brandLogos, setBrandLogos] = useState<(HTMLImageElement | null)[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -936,12 +938,19 @@ export default function App() {
           brand={BRANDS[selectedBrandIdx]}
           logoImg={brandLogos[selectedBrandIdx] ?? null}
           onBack={() => actionsRef.current?.returnToGallery()}
-          onOpenHero={() => setShowHero(true)}
+          onOpenHero={(model) => {
+            setSelectedModel(model);
+            setShowHero(true);
+          }}
         />
       )}
 
-      {mode === 'page' && showHero && (
-        <BikeHeroPage onBack={() => setShowHero(false)} />
+      {mode === 'page' && showHero && selectedModel && (
+        <BikeHeroPage
+          brand={BRANDS[selectedBrandIdx]}
+          model={selectedModel}
+          onBack={() => setShowHero(false)}
+        />
       )}
 
       <section id="list" className={mode === 'list' ? 'open' : ''} aria-label="Motorcycle brands in India">

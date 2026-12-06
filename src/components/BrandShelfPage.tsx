@@ -267,11 +267,14 @@ export function BrandShelfPage({ brand, logoImg, onBack, onOpenHero }: BrandShel
           },
         ],
         {
-          duration: reduced ? 1 : 1050,
+          duration: reduced ? 1 : 680,
           easing: 'cubic-bezier(0.76, 0, 0.18, 1)',
           fill: 'both',
         }
       );
+      detailAnim.onfinish = () => {
+        onOpenHero(m);
+      };
 
       detailLineRefs.current.forEach((lineEl, i) => {
         if (!lineEl) return;
