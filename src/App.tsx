@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { BikeHeroPage } from './components/BikeHeroPage';
+import { BrandShelfPage } from './components/BrandShelfPage';
 import {
   BRANDS,
   SHEET_H,
@@ -41,6 +42,9 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [overPrint, setOverPrint] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [selectedBrandIdx, setSelectedBrandIdx] = useState(0);
+  const [showHero, setShowHero] = useState(false);
+  const [brandLogos, setBrandLogos] = useState<(HTMLImageElement | null)[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [garage, setGarage] = useState<GarageItem[]>([]);
 
@@ -53,6 +57,7 @@ export default function App() {
     let alive = true;
     loadAllBrandLogos(`${import.meta.env.BASE_URL}logos/`).then((logos) => {
       if (!alive) return;
+      setBrandLogos(logos);
       setSheetData(buildCompositeSheet(logos));
       setExtraUrls([9, 10, 11].map((i) => buildExtraPoster(BRANDS[i], logos[i])));
     });
@@ -522,6 +527,8 @@ export default function App() {
 
     const openBrandPage = (brandIdx: number, _sourceRect?: DOMRect) => {
       lastBrandIdx = brandIdx;
+      setSelectedBrandIdx(brandIdx);
+      setShowHero(false);
       setMode('page');
       pillEl.classList.remove('show');
     };
@@ -536,6 +543,7 @@ export default function App() {
     };
 
     const returnToGallery = () => {
+      setShowHero(false);
       setMode('gallery');
       const corridorIdx = lastBrandIdx % 9;
       let bestAngle = (corridorIdx * 2 * Math.PI) / 36;
@@ -923,8 +931,17 @@ export default function App() {
 
       <div ref={pillRef} id="pill" aria-hidden="true">OPEN THE BRAND</div>
 
-      {mode === 'page' && (
-        <BikeHeroPage onBack={() => actionsRef.current?.returnToGallery()} />
+      {mode === 'page' && !showHero && (
+        <BrandShelfPage
+          brand={BRANDS[selectedBrandIdx]}
+          logoImg={brandLogos[selectedBrandIdx] ?? null}
+          onBack={() => actionsRef.current?.returnToGallery()}
+          onOpenHero={() => setShowHero(true)}
+        />
+      )}
+
+      {mode === 'page' && showHero && (
+        <BikeHeroPage onBack={() => setShowHero(false)} />
       )}
 
       <section id="list" className={mode === 'list' ? 'open' : ''} aria-label="Motorcycle brands in India">

@@ -1,0 +1,312 @@
+import { BrandDef } from '../brands';
+
+export type BikeCategory = 'cruiser' | 'street' | 'track' | 'adventure';
+
+export interface BikeModel {
+  id: string;
+  name: string;
+  subtitle: string;
+  year: string;
+  category: BikeCategory;
+  meta: string;
+  description: string;
+  cc: string;
+  price: string;
+}
+
+const BRAND_LINEUPS: Record<string, Array<{
+  name: string;
+  cc: string;
+  price: string;
+  year: string;
+  category: BikeCategory;
+  power: string;
+  desc: string;
+}>> = {
+  'Royal Enfield': [
+    { name: 'Bullet 350', cc: '349 CC Single', price: '₹1,74,000', year: '1932', category: 'cruiser', power: '20.2 bhp', desc: 'Hand-painted Madras pinstripes and a cast-iron thump heritage reborn on the refined J-series platform.' },
+    { name: 'Classic 350', cc: '349 CC Single', price: '₹1,93,000', year: '2009', category: 'cruiser', power: '20.2 bhp', desc: 'Teardrop fuel tank, twin-downtube cradle frame, and timeless post-war British roadster proportions.' },
+    { name: 'Hunter 350', cc: '349 CC Single', price: '₹1,50,000', year: '2022', category: 'street', power: '20.2 bhp', desc: 'Compact wheelbase, 17-inch alloys, and flickable urban geometry tuned for crowded city corners.' },
+    { name: 'Meteor 350', cc: '349 CC Single', price: '₹2,06,000', year: '2020', category: 'cruiser', power: '20.2 bhp', desc: 'Low-slung highway cruiser with forward-set footpegs, Tripper navigation, and effortless midrange pull.' },
+    { name: 'Scram 411', cc: '411 CC Single', price: '₹2,06,000', year: '2022', category: 'adventure', power: '24.3 bhp', desc: 'Stripped-back urban scrambler with long-travel forks and steel bash plate for broken tarmac.' },
+    { name: 'Himalayan 450', cc: '452 CC Sherpa', price: '₹2,85,000', year: '2023', category: 'adventure', power: '40.0 bhp', desc: 'Liquid-cooled Sherpa 450 powerhouse with USD Showa forks built for Ladakh passes and rocky trails.' },
+    { name: 'Guerrilla 450', cc: '452 CC Sherpa', price: '₹2,39,000', year: '2024', category: 'street', power: '40.0 bhp', desc: 'Punchy roadster chassis packing the liquid-cooled 450 engine with wide 160-section rear rubber.' },
+    { name: 'Interceptor 650', cc: '648 CC Twin', price: '₹3,03,000', year: '2018', category: 'street', power: '47.0 bhp', desc: '270-degree crank parallel-twin roadster with chrome twin exhausts and silky highway roll-on.' },
+    { name: 'Continental GT 650', cc: '648 CC Twin', price: '₹3,19,000', year: '2018', category: 'track', power: '47.0 bhp', desc: 'Clip-on bars, sculpted knee recesses, and rear-set pegs delivering authentic 1960s café racer posture.' },
+    { name: 'Super Meteor 650', cc: '648 CC Twin', price: '₹3,64,000', year: '2023', category: 'cruiser', power: '47.0 bhp', desc: 'Flagship highway cruiser with USD forks, LED headlamp, and planted long-distance poise.' },
+    { name: 'Shotgun 650', cc: '648 CC Twin', price: '₹3,59,000', year: '2024', category: 'cruiser', power: '47.0 bhp', desc: 'Modular factory-custom bobber that converts from solo-seat streetfighter to pillion tourer in minutes.' },
+    { name: 'Bear 650', cc: '648 CC Twin', price: '₹3,39,000', year: '2024', category: 'adventure', power: '47.0 bhp', desc: 'Two-into-one scrambler exhaust, 19-inch front wheel, and 56.5 Nm of gravel-shredding twin torque.' },
+  ],
+  'Bajaj Auto': [
+    { name: 'Pulsar 150', cc: '149.5 CC DTS-i', price: '₹1,14,000', year: '2001', category: 'street', power: '14.0 bhp', desc: 'The original Indian streetfighter icon with wolf-eyed headlamp and unmistakable muscular tank shrouds.' },
+    { name: 'Pulsar N160', cc: '164.8 CC Oil-Cooled', price: '₹1,33,000', year: '2022', category: 'street', power: '16.0 bhp', desc: 'Dual-channel ABS, bi-functional LED projector, and razor-crisp exhaust note for daily street carving.' },
+    { name: 'Pulsar NS200', cc: '199.5 CC Liquid', price: '₹1,57,000', year: '2012', category: 'street', power: '24.5 bhp', desc: 'Perimeter frame agility paired with triple-spark high-revving liquid-cooled performance.' },
+    { name: 'Pulsar RS200', cc: '199.5 CC Liquid', price: '₹1,74,000', year: '2015', category: 'track', power: '24.5 bhp', desc: 'Full-faired track-inspired sportbike with twin projector lamps and high-speed wind protection.' },
+    { name: 'Pulsar N250', cc: '249 CC Oil-Cooled', price: '₹1,51,000', year: '2021', category: 'street', power: '24.5 bhp', desc: 'Torque-rich quarter-litre street naked with assist-and-slipper clutch and USD forks.' },
+    { name: 'Pulsar F250', cc: '249 CC Oil-Cooled', price: '₹1,51,000', year: '2021', category: 'track', power: '24.5 bhp', desc: 'Semi-faired sport tourer blending upright comfort with quarter-litre highway authority.' },
+    { name: 'Avenger Cruise 220', cc: '220 CC Oil-Cooled', price: '₹1,45,000', year: '2015', category: 'cruiser', power: '19.0 bhp', desc: 'Classic chrome-trimmed highway cruiser with tall windscreen and relaxed armchair ergonomics.' },
+    { name: 'Avenger Street 160', cc: '160 CC Air-Cooled', price: '₹1,18,000', year: '2019', category: 'cruiser', power: '15.0 bhp', desc: 'Blacked-out low-rider urban cruiser with alloy wheels and effortless low-seat confidence.' },
+    { name: 'Dominar 250', cc: '248.8 CC DOHC', price: '₹1,84,000', year: '2020', category: 'adventure', power: '27.0 bhp', desc: 'Beam-type perimeter tourer engineered for cross-state endurance with twin-barrel exhaust.' },
+    { name: 'Dominar 400', cc: '373.3 CC DOHC', price: '₹2,31,000', year: '2016', category: 'adventure', power: '40.0 bhp', desc: 'Factory-fitted touring kit, 43mm USD forks, and 40 bhp of relentless highway overtaking punch.' },
+    { name: 'Pulsar NS400Z', cc: '373 CC DOHC', price: '₹1,85,000', year: '2024', category: 'track', power: '40.0 bhp', desc: 'Ride-by-wire throttle, four ride modes, and traction control in Bajaj’s sharpest streetfighter yet.' },
+    { name: 'Freedom 125 NG', cc: '125 CC Bi-Fuel', price: '₹95,000', year: '2024', category: 'street', power: '9.5 bhp', desc: 'World’s first CNG-petrol commuter motorcycle with trellis frame and monoshock poise.' },
+  ],
+};
+
+const CATEGORIES: BikeCategory[] = ['cruiser', 'street', 'track', 'adventure'];
+
+export function getBrandModels(brand: BrandDef): BikeModel[] {
+  const custom = BRAND_LINEUPS[brand.brand];
+  if (custom) {
+    return custom.map((item, idx) => ({
+      id: `${brand.i}-${idx}`,
+      name: item.name,
+      subtitle: `${item.cc} · ${item.price}`,
+      year: item.year,
+      category: item.category,
+      meta: `${item.year} / ${item.cc.toUpperCase()} / ${item.power.toUpperCase()}`,
+      description: item.desc,
+      cc: item.cc,
+      price: item.price,
+    }));
+  }
+
+  const baseNames = brand.flagship.split('&').map((s) => s.trim());
+  const primary = baseNames[0] || `${brand.brand} Flagship`;
+  const secondary = baseNames[1] || `${brand.brand} Sport`;
+
+  const suffixes = [
+    { suffix: 'Standard', cat: 'street' as BikeCategory, yr: '2021', mult: 0.92 },
+    { suffix: 'Heritage', cat: 'cruiser' as BikeCategory, yr: '2020', mult: 0.98 },
+    { suffix: 'R Edition', cat: 'track' as BikeCategory, yr: '2023', mult: 1.08 },
+    { suffix: 'Scrambler', cat: 'adventure' as BikeCategory, yr: '2022', mult: 1.05 },
+    { suffix: 'Dark Edition', cat: 'street' as BikeCategory, yr: '2024', mult: 1.03 },
+    { suffix: 'Tourer', cat: 'adventure' as BikeCategory, yr: '2023', mult: 1.12 },
+    { suffix: 'Pro Spec', cat: 'track' as BikeCategory, yr: '2024', mult: 1.18 },
+    { suffix: 'Custom', cat: 'cruiser' as BikeCategory, yr: '2021', mult: 1.06 },
+    { suffix: 'GT', cat: 'adventure' as BikeCategory, yr: '2024', mult: 1.22 },
+    { suffix: 'RS', cat: 'track' as BikeCategory, yr: '2024', mult: 1.25 },
+    { suffix: 'Chrono', cat: 'cruiser' as BikeCategory, yr: '2022', mult: 1.1 },
+    { suffix: 'Factory Apex', cat: 'track' as BikeCategory, yr: '2025', mult: 1.32 },
+  ];
+
+  return suffixes.map((s, idx) => {
+    const baseModel = idx % 2 === 0 ? primary : secondary;
+    const priceNum = Math.round((brand.priceInr * s.mult) / 1000) * 1000;
+    const priceStr = `₹${priceNum.toLocaleString('en-IN')}`;
+    const cat = s.cat || CATEGORIES[idx % 4];
+    return {
+      id: `${brand.i}-${idx}`,
+      name: `${baseModel} ${s.suffix}`,
+      subtitle: `${brand.cc} · ${priceStr}`,
+      year: s.yr,
+      category: cat,
+      meta: `${s.yr} / ${brand.cc} / ${brand.origin.toUpperCase()}`,
+      description: `${brand.desc}. Configured in the ${s.suffix} trim for Indian highways and twisties.`,
+      cc: brand.cc,
+      price: priceStr,
+    };
+  });
+}
+
+function drawMotoSilhouette(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number, ink: string, accent: string) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Rear & front wheels
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = ink;
+  ctx.beginPath();
+  ctx.arc(-74, 24, 32, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(78, 24, 32, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner rims in signal red
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = accent;
+  ctx.beginPath();
+  ctx.arc(-74, 24, 20, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(78, 24, 20, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Frame, tank & tail silhouette
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.moveTo(-88, -8);
+  ctx.lineTo(-42, -14);
+  ctx.quadraticCurveTo(-8, -42, 34, -36);
+  ctx.lineTo(54, -22);
+  ctx.lineTo(20, 18);
+  ctx.lineTo(-46, 18);
+  ctx.closePath();
+  ctx.fill();
+
+  // Front forks & headlamp
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = ink;
+  ctx.beginPath();
+  ctx.moveTo(46, -34);
+  ctx.lineTo(78, 24);
+  ctx.stroke();
+
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(62, -26, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Exhaust pipe
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = accent;
+  ctx.beginPath();
+  ctx.moveTo(-12, 22);
+  ctx.lineTo(-88, 18);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export function buildModelArtwork(
+  brand: BrandDef,
+  model: BikeModel,
+  idx: number,
+  logoImg: HTMLImageElement | null
+): { spineUrl: string; coverUrl: string } {
+  // 1. Spine texture (220 x 1160 -> 1:5.27 ratio)
+  const sw = 220;
+  const sh = 1160;
+  const sc = document.createElement('canvas');
+  sc.width = sw;
+  sc.height = sh;
+  const sctx = sc.getContext('2d')!;
+
+  const paletteCycle = idx % 3; // 0: signal red, 1: warm cream, 2: obsidian black
+  const bg = paletteCycle === 0 ? '#D2372A' : paletteCycle === 1 ? '#EDE6DC' : '#1B1715';
+  const fg = paletteCycle === 1 ? '#141110' : '#EDE6DC';
+  const subAccent = paletteCycle === 0 ? '#141110' : '#D2372A';
+
+  sctx.fillStyle = bg;
+  sctx.fillRect(0, 0, sw, sh);
+
+  // Subtle worn spine crease lines
+  sctx.fillStyle = 'rgba(0,0,0,0.16)';
+  sctx.fillRect(0, 0, 14, sh);
+  sctx.fillRect(sw - 10, 0, 10, sh);
+  sctx.strokeStyle = fg;
+  sctx.globalAlpha = 0.25;
+  sctx.lineWidth = 2;
+  sctx.strokeRect(16, 16, sw - 32, sh - 32);
+  sctx.globalAlpha = 1;
+
+  // Small ink bike emblem at top of spine
+  drawMotoSilhouette(sctx, sw / 2, 130, 0.56, fg, subAccent);
+
+  // Vertical title along spine
+  sctx.save();
+  sctx.translate(sw / 2 + 12, sh / 2 + 30);
+  sctx.rotate(-Math.PI / 2);
+  sctx.fillStyle = fg;
+  sctx.font = '600 44px "Newsreader", Georgia, serif';
+  sctx.textAlign = 'center';
+  sctx.textBaseline = 'middle';
+  const shortTitle = model.name.length > 22 ? model.name.slice(0, 21) + '…' : model.name;
+  sctx.fillText(shortTitle.toUpperCase(), 0, 0);
+  sctx.restore();
+
+  // Brand stamp + boxed badge at bottom
+  sctx.fillStyle = subAccent;
+  sctx.font = '600 20px "Inter Tight", Arial, sans-serif';
+  sctx.textAlign = 'center';
+  sctx.fillText(brand.brand.toUpperCase(), sw / 2, sh - 132);
+
+  sctx.strokeStyle = fg;
+  sctx.lineWidth = 2.5;
+  sctx.strokeRect(36, sh - 102, sw - 72, 46);
+  sctx.fillStyle = fg;
+  sctx.font = '600 18px "Inter Tight", Arial, sans-serif';
+  sctx.fillText(model.year, sw / 2, sh - 73);
+
+  // 2. Cover texture (474 x 846 -> 1:1.78 ratio)
+  const cw = 474;
+  const ch = 846;
+  const cc = document.createElement('canvas');
+  cc.width = cw;
+  cc.height = ch;
+  const cctx = cc.getContext('2d')!;
+
+  cctx.fillStyle = '#181413';
+  cctx.fillRect(0, 0, cw, ch);
+
+  // Pulp-noir screen-print sun/halo
+  const halo = cctx.createRadialGradient(cw / 2, ch * 0.54, 10, cw / 2, ch * 0.54, 210);
+  halo.addColorStop(0, 'rgba(210, 55, 42, 0.92)');
+  halo.addColorStop(0.55, 'rgba(210, 55, 42, 0.35)');
+  halo.addColorStop(1, 'rgba(24, 20, 19, 0)');
+  cctx.fillStyle = halo;
+  cctx.fillRect(0, 240, cw, 440);
+
+  // Outer editorial border
+  cctx.strokeStyle = 'rgba(237, 230, 220, 0.5)';
+  cctx.lineWidth = 2;
+  cctx.strokeRect(22, 22, cw - 44, ch - 44);
+
+  // Top header
+  cctx.fillStyle = '#D2372A';
+  cctx.font = '600 15px "Inter Tight", Arial, sans-serif';
+  cctx.textAlign = 'center';
+  cctx.fillText(`A ${brand.brand.toUpperCase()} EDITION`, cw / 2, 68);
+
+  // Title (wrapped up to 2 lines)
+  cctx.fillStyle = '#EDE6DC';
+  cctx.font = '400 48px "Newsreader", Georgia, serif';
+  const words = model.name.split(' ');
+  const mid = Math.ceil(words.length / 2);
+  const line1 = words.length > 2 ? words.slice(0, mid).join(' ') : model.name;
+  const line2 = words.length > 2 ? words.slice(mid).join(' ') : '';
+  cctx.fillText(line1, cw / 2, 138, cw - 68);
+  if (line2) {
+    cctx.fillText(line2, cw / 2, 190, cw - 68);
+  }
+
+  // Center noir motorcycle silhouette
+  drawMotoSilhouette(cctx, cw / 2, ch * 0.54, 1.48, '#EDE6DC', '#D2372A');
+
+  // Brand logo pill if loaded
+  if (logoImg && logoImg.naturalWidth > 0) {
+    cctx.save();
+    cctx.fillStyle = '#EDE6DC';
+    cctx.beginPath();
+    cctx.roundRect(cw / 2 - 58, ch * 0.72, 116, 56, 8);
+    cctx.fill();
+    const maxW = 100;
+    const maxH = 40;
+    const scale = Math.min(maxW / logoImg.naturalWidth, maxH / logoImg.naturalHeight);
+    const dw = logoImg.naturalWidth * scale;
+    const dh = logoImg.naturalHeight * scale;
+    cctx.drawImage(logoImg, cw / 2 - dw / 2, ch * 0.72 + (56 - dh) / 2, dw, dh);
+    cctx.restore();
+  }
+
+  // Bottom-left spec & bottom-right badge
+  cctx.fillStyle = '#9B9187';
+  cctx.font = '500 15px "Inter Tight", Arial, sans-serif';
+  cctx.textAlign = 'left';
+  cctx.fillText(model.cc.toUpperCase(), 42, ch - 52);
+
+  cctx.strokeStyle = '#EDE6DC';
+  cctx.lineWidth = 1.5;
+  cctx.strokeRect(cw - 148, ch - 76, 106, 34);
+  cctx.fillStyle = '#EDE6DC';
+  cctx.font = '600 14px "Inter Tight", Arial, sans-serif';
+  cctx.textAlign = 'center';
+  cctx.fillText(model.price, cw - 95, ch - 54);
+
+  return {
+    spineUrl: sc.toDataURL('image/png'),
+    coverUrl: cc.toDataURL('image/png'),
+  };
+}
