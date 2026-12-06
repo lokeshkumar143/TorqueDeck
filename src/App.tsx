@@ -12,12 +12,6 @@ import {
   loadAllBrandLogos,
 } from './brands';
 
-interface GarageItem {
-  brandIdx: number;
-  engine: string;
-  qty: number;
-}
-
 interface Pose {
   th: number;
   r: number;
@@ -36,7 +30,6 @@ export default function App() {
   const pillRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const enterLinkRef = useRef<HTMLButtonElement>(null);
-  const drawerItemsRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<'gallery' | 'list' | 'page'>('gallery');
   const [focused, setFocused] = useState(false);
@@ -49,8 +42,6 @@ export default function App() {
   const [showHero, setShowHero] = useState(false);
   const returnModeRef = useRef<'gallery' | 'list'>('gallery');
   const [brandLogos, setBrandLogos] = useState<(HTMLImageElement | null)[]>([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [garage, setGarage] = useState<GarageItem[]>([]);
 
   const [sheetData, setSheetData] = useState(() => buildCompositeSheet());
   const [extraUrls, setExtraUrls] = useState(() =>
@@ -682,7 +673,6 @@ export default function App() {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setDrawerOpen(false);
         if (focusedMesh && modeRef.current === 'gallery') stepBack();
       } else if (modeRef.current === 'gallery') {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') snapStep(1);
@@ -813,9 +803,6 @@ export default function App() {
     };
   }, []);
 
-  const totalGarageQty = garage.reduce((s, x) => s + x.qty, 0);
-  const subtotalInr = garage.reduce((s, x) => s + BRANDS[x.brandIdx].priceInr * x.qty, 0);
-
   return (
     <>
       <header className={`nav${mode !== 'gallery' ? ' solid' : ''}`} id="nav">
@@ -836,19 +823,8 @@ export default function App() {
           <button type="button" onClick={() => setMode('list')}>
             <span>All Brands</span>
           </button>
-          <a href="#specs"><span>Specs</span></a>
-          <a href="#dealers"><span>Dealers</span></a>
-          <a href="#help"><span>Help</span></a>
         </nav>
         <div className="nav-right">
-          <div className="search-pill" role="search">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-              <circle cx={7} cy={7} r={4.8} />
-              <path d="m10.8 10.8 3.2 3.2" />
-            </svg>
-            <span>Search brand…</span>
-            <kbd>⌘K</kbd>
-          </div>
           <button
             type="button"
             className="currency-pill"
@@ -859,24 +835,6 @@ export default function App() {
             <svg width={8} height={6} viewBox="0 0 8 6" fill="none" stroke="currentColor" strokeWidth={1.4} aria-hidden="true">
               <path d="M1 1.5 4 4.5 7 1.5" />
             </svg>
-          </button>
-          <button type="button" className="nav-icon nav-account" aria-label="Rider profile">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
-              <circle cx={10} cy={6.5} r={3.2} />
-              <path d="M4 17c.5-3.2 2.8-5 6-5s5.5 1.8 6 5" />
-            </svg>
-          </button>
-          <button type="button" className="nav-icon nav-heart" aria-label="Wishlist">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
-              <path d="M10 17s-6.5-4.2-6.5-8.5A3.8 3.8 0 0 1 10 5.8a3.8 3.8 0 0 1 6.5 2.7C16.5 12.8 10 17 10 17z" />
-            </svg>
-          </button>
-          <button type="button" className="nav-icon nav-bag" aria-label="Your garage" onClick={() => setDrawerOpen(true)}>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
-              <path d="M4.5 7h11l1 10.5h-13L4.5 7z" />
-              <path d="M7.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
-            </svg>
-            <span className={`bag-badge${totalGarageQty > 0 ? ' show' : ''}`}>{totalGarageQty}</span>
           </button>
         </div>
       </header>
@@ -994,77 +952,6 @@ export default function App() {
           ))}
         </div>
       </section>
-
-      <aside className={`drawer${drawerOpen ? ' open' : ''}`} aria-label="Your Garage">
-        <div className="drawer-head">
-          <h2>YOUR GARAGE</h2>
-          <button type="button" className="drawer-close" aria-label="Close garage" onClick={() => setDrawerOpen(false)}>×</button>
-        </div>
-        <div ref={drawerItemsRef} className="drawer-items">
-          {garage.length === 0 ? (
-            <p className="drawer-empty">YOUR GARAGE IS EMPTY</p>
-          ) : (
-            garage.map((item, idx) => {
-              const b = BRANDS[item.brandIdx];
-              return (
-                <div key={`${item.brandIdx}-${item.engine}`} className="bag-item show">
-                  <div className="bag-thumb" data-brand-crop={item.brandIdx} />
-                  <div className="bag-info">
-                    <h3>{b.brand}</h3>
-                    <p className="bag-artist">{b.flagship}</p>
-                    <p className="bag-size">{item.engine}</p>
-                    <div className="bag-controls">
-                      <div className="bag-qty">
-                        <button
-                          type="button"
-                          aria-label="Decrease"
-                          onClick={() =>
-                            setGarage((prev) =>
-                              prev
-                                .map((g, i) => (i === idx ? { ...g, qty: g.qty - 1 } : g))
-                                .filter((g) => g.qty > 0)
-                            )
-                          }
-                        >
-                          −
-                        </button>
-                        <span>{item.qty}</span>
-                        <button
-                          type="button"
-                          aria-label="Increase"
-                          onClick={() =>
-                            setGarage((prev) =>
-                              prev.map((g, i) => (i === idx ? { ...g, qty: Math.min(9, g.qty + 1) } : g))
-                            )
-                          }
-                        >
-                          +
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label="Remove item"
-                        onClick={() => setGarage((prev) => prev.filter((_, i) => i !== idx))}
-                      >
-                        <svg width={14} height={14} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4}>
-                          <path d="M2.5 4h11M6 4V2.5h4V4M5 4l.5 9.5h5L11 4" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-        <div className="drawer-foot">
-          <div className="subtotal-row">
-            <span>Estimated Total</span>
-            <span>{formatPrice(subtotalInr)}</span>
-          </div>
-          <button type="button" className="checkout-btn">BOOK TEST RIDE →</button>
-        </div>
-      </aside>
     </>
   );
 }
