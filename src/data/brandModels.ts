@@ -226,6 +226,31 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026',
       },
     },
+    {
+      name: 'Adventure',
+      cc: '334 cc',
+      price: '₹2,08,102 – ₹2,35,147',
+      year: '2026',
+      category: 'adventure',
+      power: '29.6 PS / 29.8 Nm',
+      desc: 'Long-travel rally tourer with tank cages, tall windscreen, and 334 cc Alpha 2 torque for Himalayan trails.',
+      heroBrand: 'Yezdi',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/yezdi-adventure/0.png`,
+      heroSlides: [
+        { name: 'Glacier Blue', hex: '#304B78', rgb: [48, 75, 120], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-adventure/0.png` },
+        { name: 'Glacier White', hex: '#6E737B', rgb: [110, 115, 123], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-adventure/1.png` },
+        { name: 'Tornado Black', hex: '#2B2D32', rgb: [43, 45, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-adventure/2.png` },
+        { name: 'Wolf Grey', hex: '#A67C2E', rgb: [166, 124, 46], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-adventure/3.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹2,08,102 – ₹2,35,147',
+        segment: 'Adventure Tourer',
+        output: '29.6 PS / 29.8 Nm',
+        origin: 'India (Classic Legends); originally Czech brand',
+        modelYear: '2026',
+      },
+    },
   ],
 };
 

@@ -43,7 +43,7 @@ export function BrandShelfPage({ brand, logoImg, initialModelIdx = 0, onBack, on
   const models = useMemo(() => getBrandModels(brand), [brand]);
   const count = models.length;
   const isSingle = count === 1;
-  const isFiniteShelf = count <= 6;
+  const isFiniteShelf = count <= 10;
   const totalVirtual = isFiniteShelf ? count : count * Math.max(3, Math.ceil(24 / count));
   const safeInitial = isSingle ? 0 : Math.min(initialModelIdx, count - 1);
   const [bikePhotos, setBikePhotos] = useState<Record<string, HTMLImageElement>>({});
