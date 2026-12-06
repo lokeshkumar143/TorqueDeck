@@ -251,6 +251,32 @@ const BRAND_LINEUPS: Record<string, Array<{
         modelYear: '2026',
       },
     },
+    {
+      name: 'Scrambler 350',
+      cc: '334 cc',
+      price: '₹1,99,950 – ₹2,08,950',
+      year: '2026',
+      category: 'adventure',
+      power: '30 PS @ 8,100 rpm / 30 Nm @ 6,750 rpm',
+      desc: 'High-beak dual-purpose scrambler with twin upswept exhausts, ribbed seat, and 334 cc punch.',
+      heroBrand: 'Yezdi',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/0.png`,
+      heroSlides: [
+        { name: 'Yelling Yellow', hex: '#B88422', rgb: [184, 132, 34], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/0.png` },
+        { name: 'Rogue Red', hex: '#9E282E', rgb: [158, 40, 46], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/1.png` },
+        { name: 'Midnight Black Gold', hex: '#35383F', rgb: [53, 56, 63], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/2.png` },
+        { name: 'Rally Blue', hex: '#28467A', rgb: [40, 70, 122], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/3.png` },
+        { name: 'Silver', hex: '#6E737B', rgb: [110, 115, 123], imgUrl: `${import.meta.env.BASE_URL}bikes/yezdi-scrambler-350/4.png` },
+      ],
+      heroSpecs: {
+        engine: '334 cc',
+        price: '₹1,99,950 – ₹2,08,950',
+        segment: 'Scrambler',
+        output: '30 PS @ 8,100 rpm / 30 Nm @ 6,750 rpm',
+        origin: 'India (Classic Legends); originally Czech brand',
+        modelYear: '2026',
+      },
+    },
   ],
 };
 
