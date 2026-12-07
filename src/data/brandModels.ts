@@ -46,7 +46,31 @@ const BRAND_LINEUPS: Record<string, Array<{
   heroSpecs?: BikeModel['heroSpecs'];
 }>> = {
   'Royal Enfield': [
-    { name: 'Bullet 350', cc: '349 CC Single', price: '₹1,74,000', year: '1932', category: 'cruiser', power: '20.2 bhp', desc: 'Hand-painted Madras pinstripes and a cast-iron thump heritage reborn on the refined J-series platform.' },
+    {
+      name: 'Bullet 350',
+      cc: '349 cc',
+      price: '₹1,66,981 – ₹2,11,250',
+      year: '2026',
+      category: 'cruiser',
+      power: '20.2 bhp @ 6,100 rpm / 27 Nm @ 4,000 rpm',
+      desc: 'Hand-painted Madras pinstripes and a cast-iron thump heritage reborn on the refined J-series platform.',
+      heroBrand: 'Royal Enfield',
+      coverPhotoUrl: `${import.meta.env.BASE_URL}bikes/royal-enfield-bullet-350/0.png`,
+      heroSlides: [
+        { name: 'Military Black', hex: '#282C32', rgb: [40, 44, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/royal-enfield-bullet-350/0.png` },
+        { name: 'Standard Maroon', hex: '#5D232A', rgb: [93, 35, 42], imgUrl: `${import.meta.env.BASE_URL}bikes/royal-enfield-bullet-350/1.png` },
+        { name: 'Standard Black', hex: '#2B2E33', rgb: [43, 46, 51], imgUrl: `${import.meta.env.BASE_URL}bikes/royal-enfield-bullet-350/2.png` },
+        { name: 'Black Gold', hex: '#4B4132', rgb: [75, 65, 50], imgUrl: `${import.meta.env.BASE_URL}bikes/royal-enfield-bullet-350/3.png` },
+      ],
+      heroSpecs: {
+        engine: '349 cc',
+        price: '₹1,66,981 – ₹2,11,250',
+        segment: 'Retro Classic / Roadster',
+        output: '20.2 bhp @ 6,100 rpm / 27 Nm @ 4,000 rpm',
+        origin: 'India (Royal Enfield)',
+        modelYear: '2026',
+      },
+    },
     {
       name: 'Classic 350',
       cc: '349 cc',
